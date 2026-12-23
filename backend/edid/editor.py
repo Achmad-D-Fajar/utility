@@ -141,7 +141,7 @@ def detect_edit_category(path: Path | str) -> str:
     return "other"
 
 
-def edit_engines_summary() -> list[dict[str, Any]]:
+def edid_engines_summary() -> list[dict[str, Any]]:
     ffmpeg = _find_ffmpeg()
     engines: list[dict[str, Any]] = [
         {
@@ -1442,7 +1442,7 @@ def _edit_pdf(src: Path, out_dir: Path, op: str, options: dict[str, Any], progre
         doc.close()
 
 
-def edit_file(
+def edid_file(
     src: Path | str,
     out_dir: Path | str,
     op: str,

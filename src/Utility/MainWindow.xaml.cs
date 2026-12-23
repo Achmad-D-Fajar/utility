@@ -21,7 +21,7 @@ public partial class MainWindow : Window
     private readonly GrappostPanel _grappostPanel;
     private readonly BgDelPanel _bgDelPanel;
     private readonly KompressPanel _kompressPanel;
-    private readonly EditPanel _editPanel;
+    private readonly EdidPanel _edidPanel;
     private readonly ExtrakPanel _extrakPanel;
     private readonly KyuerPanel _kyuerPanel;
     private JsonDocument? _lastHealth;
@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     public event Action? ShowWidgetRequested;
     public event Action? WidgetConfigChanged;
     public event Action? QuickLauncherRequested;
+    public event Action? ExitRequested;
     public event Action<string, string>? FileProcessed;
 
     public MainWindow(UtilityConfigService configService, UtilityConfig config, RetroThemeService themeService, AppLaunchProfile? profile = null)
@@ -45,7 +46,7 @@ public partial class MainWindow : Window
         TabGrappost.Visibility = _profile.IsEnabled("grappost") ? Visibility.Visible : Visibility.Collapsed;
         TabBgDel.Visibility = _profile.IsEnabled("bgdel") ? Visibility.Visible : Visibility.Collapsed;
         TabKompress.Visibility = _profile.IsEnabled("kompress") ? Visibility.Visible : Visibility.Collapsed;
-        TabEdit.Visibility = _profile.IsEnabled("edit") ? Visibility.Visible : Visibility.Collapsed;
+        TabEdid.Visibility = _profile.IsEnabled("edid") ? Visibility.Visible : Visibility.Collapsed;
         TabExtrak.Visibility = _profile.IsEnabled("extrak") ? Visibility.Visible : Visibility.Collapsed;
         TabKyuer.Visibility = _profile.IsEnabled("kyuer") ? Visibility.Visible : Visibility.Collapsed;
 
@@ -81,7 +82,7 @@ public partial class MainWindow : Window
         _grappostPanel = new GrappostPanel(_configService, _config, _bridge, SetStatus);
         _bgDelPanel = new BgDelPanel(_configService, _config, _bridge, SetStatus);
         _kompressPanel = new KompressPanel(_configService, _config, _bridge, SetStatus);
-        _editPanel = new EditPanel(_configService, _config, _bridge, SetStatus);
+        _edidPanel = new EdidPanel(_configService, _config, _bridge, SetStatus);
         _extrakPanel = new ExtrakPanel(_configService, _config, _bridge, SetStatus);
         _kyuerPanel = new KyuerPanel(_configService, _config, _bridge, SetStatus);
 
@@ -89,7 +90,7 @@ public partial class MainWindow : Window
         _grappostPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
         _bgDelPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
         _kompressPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
-        _editPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
+        _edidPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
         _extrakPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
         _kyuerPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
 
@@ -100,11 +101,11 @@ public partial class MainWindow : Window
             SetStatus($"Sent cutout to Konvert: {System.IO.Path.GetFileName(path)}");
         };
 
-        _bgDelPanel.SendToEditSlateRequested += path =>
+        _bgDelPanel.SendToEdidSlateRequested += path =>
         {
-            SwitchToTab("edit", null);
-            _editPanel.OpenSlateMode(path, "pas3x4");
-            SetStatus($"Sent cutout to Edit Slate: {System.IO.Path.GetFileName(path)}");
+            SwitchToTab("edid", null);
+            _edidPanel.OpenSlateMode(path, "pas3x4");
+            SetStatus($"Sent cutout to Edid Slate: {System.IO.Path.GetFileName(path)}");
         };
 
         _bgDelPanel.SendToKyuerLogoRequested += path =>
@@ -121,85 +122,85 @@ public partial class MainWindow : Window
             SetStatus("Loaded decoded QR payload into Kyuer for re-styling.");
         };
 
-        _kyuerPanel.SendToEditRequested += (pngPath, target) =>
+        _kyuerPanel.SendToEdidRequested += (pngPath, target) =>
         {
             if (target == "slate")
             {
-                SwitchToTab("edit", null);
-                _editPanel.OpenSlateMode(pngPath, "square");
-                SetStatus("Placed QR onto Edit Custom Slate.");
+                SwitchToTab("edid", null);
+                _edidPanel.OpenSlateMode(pngPath, "square");
+                SetStatus("Placed QR onto Edid Custom Slate.");
             }
             else if (target == "pdf")
             {
-                if (_editPanel.CurrentFileCategory != "pdf" || string.IsNullOrEmpty(_editPanel.CurrentFilePath))
+                if (_edidPanel.CurrentFileCategory != "pdf" || string.IsNullOrEmpty(_edidPanel.CurrentFilePath))
                 {
                     var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose PDF to stamp QR code on", Filter = "PDF Files|*.pdf" };
                     if (dlg.ShowDialog(this) != true) return;
-                    SwitchToTab("edit", "stamp_sig");
-                    _editPanel.LoadFile(dlg.FileName, "stamp_sig");
+                    SwitchToTab("edid", "stamp_sig");
+                    _edidPanel.LoadFile(dlg.FileName, "stamp_sig");
                 }
-                else SwitchToTab("edit", "stamp_sig");
-                _editPanel.ApplyExtractedSignature(pngPath, "pdf");
+                else SwitchToTab("edid", "stamp_sig");
+                _edidPanel.ApplyExtractedSignature(pngPath, "pdf");
             }
             else
             {
-                if (_editPanel.CurrentFileCategory != "image" || string.IsNullOrEmpty(_editPanel.CurrentFilePath))
+                if (_edidPanel.CurrentFileCategory != "image" || string.IsNullOrEmpty(_edidPanel.CurrentFilePath))
                 {
                     var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose image to stamp QR code on", Filter = "Images|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.tiff" };
                     if (dlg.ShowDialog(this) != true) return;
-                    SwitchToTab("edit", "overlay");
-                    _editPanel.LoadFile(dlg.FileName, "overlay");
+                    SwitchToTab("edid", "overlay");
+                    _edidPanel.LoadFile(dlg.FileName, "overlay");
                 }
-                else SwitchToTab("edit", "overlay");
-                _editPanel.ApplyExtractedSignature(pngPath, "image");
+                else SwitchToTab("edid", "overlay");
+                _edidPanel.ApplyExtractedSignature(pngPath, "image");
             }
         };
 
-        _editPanel.RequestSignatureFromExtrak += targetDesc =>
+        _edidPanel.RequestSignatureFromExtrak += targetDesc =>
         {
-            _extrakPanel.BeginExtractForEdit(targetDesc);
+            _extrakPanel.BeginExtractForEdid(targetDesc);
             SwitchToTab("extrak", "signature");
-            SetStatus($"Extrak: extract a signature to stamp in Edit ({targetDesc}).");
+            SetStatus($"Extrak: extract a signature to stamp in Edid ({targetDesc}).");
         };
 
-        _extrakPanel.StampInEditRequested += (sigPath, targetKind) =>
+        _extrakPanel.StampInEdidRequested += (sigPath, targetKind) =>
         {
-            if (targetKind == "return" && !string.IsNullOrEmpty(_editPanel.CurrentFilePath))
+            if (targetKind == "return" && !string.IsNullOrEmpty(_edidPanel.CurrentFilePath))
             {
-                SwitchToTab("edit", null);
-                _editPanel.ApplyExtractedSignature(sigPath);
+                SwitchToTab("edid", null);
+                _edidPanel.ApplyExtractedSignature(sigPath);
                 return;
             }
             if (targetKind == "pdf")
             {
-                if (_editPanel.CurrentFileCategory != "pdf" || string.IsNullOrEmpty(_editPanel.CurrentFilePath))
+                if (_edidPanel.CurrentFileCategory != "pdf" || string.IsNullOrEmpty(_edidPanel.CurrentFilePath))
                 {
                     var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose PDF to sign / stamp", Filter = "PDF Files|*.pdf" };
                     if (dlg.ShowDialog(this) != true) return;
-                    SwitchToTab("edit", "stamp_sig");
-                    _editPanel.LoadFile(dlg.FileName, "stamp_sig");
+                    SwitchToTab("edid", "stamp_sig");
+                    _edidPanel.LoadFile(dlg.FileName, "stamp_sig");
                 }
                 else
                 {
-                    SwitchToTab("edit", "stamp_sig");
+                    SwitchToTab("edid", "stamp_sig");
                 }
-                _editPanel.ApplyExtractedSignature(sigPath, "pdf");
+                _edidPanel.ApplyExtractedSignature(sigPath, "pdf");
                 return;
             }
             if (targetKind == "image")
             {
-                if (_editPanel.CurrentFileCategory != "image" || string.IsNullOrEmpty(_editPanel.CurrentFilePath))
+                if (_edidPanel.CurrentFileCategory != "image" || string.IsNullOrEmpty(_edidPanel.CurrentFilePath))
                 {
                     var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose image to stamp signature on", Filter = "Images|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.tiff" };
                     if (dlg.ShowDialog(this) != true) return;
-                    SwitchToTab("edit", "overlay");
-                    _editPanel.LoadFile(dlg.FileName, "overlay");
+                    SwitchToTab("edid", "overlay");
+                    _edidPanel.LoadFile(dlg.FileName, "overlay");
                 }
                 else
                 {
-                    SwitchToTab("edit", "overlay");
+                    SwitchToTab("edid", "overlay");
                 }
-                _editPanel.ApplyExtractedSignature(sigPath, "image");
+                _edidPanel.ApplyExtractedSignature(sigPath, "image");
             }
         };
 
@@ -228,7 +229,7 @@ public partial class MainWindow : Window
             _grappostPanel.SaveHistory();
             _bgDelPanel.CancelAll();
             _kompressPanel.CancelAll();
-            _editPanel.CancelAll();
+            _edidPanel.CancelAll();
             _extrakPanel.CancelAll();
             _kyuerPanel.CancelAll();
         };
@@ -266,11 +267,11 @@ public partial class MainWindow : Window
                 _kompressPanel.ApplyPreset(arg);
                 _config.LastTab = "kompress";
                 break;
-            case "edit":
-                TabEdit.IsChecked = true;
-                PanelHost.Content = _editPanel;
-                _editPanel.ApplyPreset(arg);
-                _config.LastTab = "edit";
+            case "edid":
+                TabEdid.IsChecked = true;
+                PanelHost.Content = _edidPanel;
+                _edidPanel.ApplyPreset(arg);
+                _config.LastTab = "edid";
                 break;
             case "extrak":
                 TabExtrak.IsChecked = true;
@@ -309,10 +310,10 @@ public partial class MainWindow : Window
             SwitchToTab("kompress", arg);
             _kompressPanel.AddFiles(files);
         }
-        else if (targetTab == "edit")
+        else if (targetTab == "edid")
         {
-            SwitchToTab("edit", arg);
-            if (files.Length > 0) _editPanel.LoadFile(files[0], arg);
+            SwitchToTab("edid", arg);
+            if (files.Length > 0) _edidPanel.LoadFile(files[0], arg);
         }
         else if (targetTab == "extrak")
         {
@@ -373,10 +374,15 @@ public partial class MainWindow : Window
     {
         var win = new SettingsWindow(_configService, _config, _themeService, _bridge.ProjectRoot, _lastHealth, _profile.EnabledApps) { Owner = IsVisible ? this : null };
         win.ShowDialog();
+        if (win.ExitRequested)
+        {
+            ExitRequested?.Invoke();
+            return;
+        }
         _konvertPanel.SyncOutputDirLabel();
         _bgDelPanel.SyncOutputDirLabel();
         _kompressPanel.SyncOutputDirLabel();
-        _editPanel.SyncOutputDirLabel();
+        _edidPanel.SyncOutputDirLabel();
         _extrakPanel.SyncOutputDirLabel();
         _kyuerPanel.SyncOutputDirLabel();
         WidgetConfigChanged?.Invoke();
@@ -400,8 +406,8 @@ public partial class MainWindow : Window
                 parts.Add($"BgDel ({bc.GetInt32()})");
             if (root.TryGetProperty("kompress", out var c) && c.TryGetProperty("active_engines", out var ca))
                 parts.Add($"Kompress ({ca.GetInt32()}/{c.GetProperty("total_engines").GetInt32()})");
-            if (root.TryGetProperty("edit", out var ed) && ed.TryGetProperty("active_engines", out var ea))
-                parts.Add($"Edit ({ea.GetInt32()}/{ed.GetProperty("total_engines").GetInt32()})");
+            if (root.TryGetProperty("edid", out var ed) && ed.TryGetProperty("active_engines", out var ea))
+                parts.Add($"Edid ({ea.GetInt32()}/{ed.GetProperty("total_engines").GetInt32()})");
             if (root.TryGetProperty("extrak", out var ex) && ex.TryGetProperty("active_engines", out var xa))
                 parts.Add($"Extrak ({xa.GetInt32()}/{ex.GetProperty("total_engines").GetInt32()})");
             if (root.TryGetProperty("kyuer", out var qd) && qd.TryGetProperty("active_engines", out var qa))
@@ -433,12 +439,12 @@ public partial class MainWindow : Window
 
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
-        if (PanelHost is null || _konvertPanel is null || _grappostPanel is null || _bgDelPanel is null || _kompressPanel is null || _editPanel is null || _extrakPanel is null || _kyuerPanel is null || _config is null || _configService is null) return;
+        if (PanelHost is null || _konvertPanel is null || _grappostPanel is null || _bgDelPanel is null || _kompressPanel is null || _edidPanel is null || _extrakPanel is null || _kyuerPanel is null || _config is null || _configService is null) return;
         if (sender == TabKonvert) { PanelHost.Content = _konvertPanel; _config.LastTab = "konvert"; }
         else if (sender == TabGrappost) { PanelHost.Content = _grappostPanel; _config.LastTab = "grappost"; }
         else if (sender == TabBgDel) { PanelHost.Content = _bgDelPanel; _config.LastTab = "bgdel"; }
         else if (sender == TabKompress) { PanelHost.Content = _kompressPanel; _config.LastTab = "kompress"; }
-        else if (sender == TabEdit) { PanelHost.Content = _editPanel; _config.LastTab = "edit"; }
+        else if (sender == TabEdid) { PanelHost.Content = _edidPanel; _config.LastTab = "edid"; }
         else if (sender == TabExtrak) { PanelHost.Content = _extrakPanel; _config.LastTab = "extrak"; }
         else if (sender == TabKyuer) { PanelHost.Content = _kyuerPanel; _config.LastTab = "kyuer"; }
         _configService.Save(_config);
@@ -515,7 +521,7 @@ public partial class MainWindow : Window
                 {
                     var col = pipelineId == "pasfoto-red" ? "#DB1514" : "#0B4FA8";
                     var sOpts = JsonSerializer.Serialize(new { width = 354, height = 472, bg_color = col, dpi = 300, media_path = cutout, fit_mode = "cover", output_type = "jpg" });
-                    using var d2 = await _bridge.RunSingleAsync(["--cmd", "edit-slate", "--out-dir", outDir, "--options", sOpts]);
+                    using var d2 = await _bridge.RunSingleAsync(["--cmd", "edid-slate", "--out-dir", outDir, "--options", sOpts]);
                     finalOut = d2?.RootElement.TryGetProperty("output_path", out var op2) == true ? op2.GetString() ?? "" : "";
                 }
                 if (!string.IsNullOrEmpty(finalOut) && System.IO.File.Exists(finalOut))
@@ -557,16 +563,16 @@ public partial class MainWindow : Window
                     var pdfDlg = new Microsoft.Win32.OpenFileDialog { Title = "Pick PDF to sign with extracted signature", Filter = "PDF Files|*.pdf" };
                     if (pdfDlg.ShowDialog(this) == true)
                     {
-                        SwitchToTab("edit", "stamp_sig");
-                        _editPanel.LoadFile(pdfDlg.FileName, "stamp_sig");
-                        _editPanel.ApplyExtractedSignature(sigPath, "pdf");
+                        SwitchToTab("edid", "stamp_sig");
+                        _edidPanel.LoadFile(pdfDlg.FileName, "stamp_sig");
+                        _edidPanel.ApplyExtractedSignature(sigPath, "pdf");
                     }
                 }
             }
             else if (pipelineId == "vid-silence-10mb")
             {
                 SetStatus("Pipeline: Step 1/2 removing silence…");
-                using var d1 = await _bridge.RunSingleAsync(["--cmd", "edit-run", "--src", first, "--out-dir", outDir, "--options", "{\"op\":\"remove_silence\",\"noise_db\":-30,\"min_silence\":0.5,\"margin_sec\":0.15}"]);
+                using var d1 = await _bridge.RunSingleAsync(["--cmd", "edid-run", "--src", first, "--out-dir", outDir, "--options", "{\"op\":\"remove_silence\",\"noise_db\":-30,\"min_silence\":0.5,\"margin_sec\":0.15}"]);
                 var midPath = d1?.RootElement.TryGetProperty("output_path", out var op1) == true ? op1.GetString() ?? first : first;
                 SetStatus("Pipeline: Step 2/2 compressing to 10 MB…");
                 var kOpts = JsonSerializer.Serialize(new { preset = "target", target_bytes = 10 * 1024 * 1024, output_mode = "original", strip_metadata = true });

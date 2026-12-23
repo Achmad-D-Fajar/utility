@@ -57,6 +57,7 @@
     <Geometry x:Key="IconLockGeo">M4.5,7 L4.5,5 A3.5,3.5 0 0,1 11.5,5 L11.5,7 M3,7 L13,7 L13,14 L3,14 Z</Geometry>
     <Geometry x:Key="IconUnlockGeo">M4.5,7 L4.5,4.8 A3.5,3.5 0 0,1 11.2,3.4 M3,7 L13,7 L13,14 L3,14 Z</Geometry>
     <Geometry x:Key="IconPinGeo">M4,2 H12 V4 H10 V8 L12,10 V11 H8.5 V15 L8,15.5 L7.5,15 V11 H4 V10 L6,8 V4 H4 Z</Geometry>
+    <Geometry x:Key="IconCheckGeo">M3,8.5 L6.5,12 L13,4.5</Geometry>
 
     <!-- Classic dotted Win95 focus ring -->
     <Style x:Key="RetroFocusVisual">
@@ -456,14 +457,93 @@
         </Setter>
     </Style>
 
+    <!-- Classic beveled retro checkbox -->
     <Style x:Key="RetroCheckBox" TargetType="{x:Type CheckBox}">
         <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
         <Setter Property="FontSize" Value="11.5" />
         <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CheckBox}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
+                        <Border x:Name="Box" Width="13" Height="13" Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BevelDarkBrush}"
+                                BorderThickness="1"
+                                SnapsToDevicePixels="True">
+                            <Path x:Name="CheckMark"
+                                  Data="{StaticResource IconCheckGeo}"
+                                  Stroke="{DynamicResource InkPrimaryBrush}"
+                                  StrokeThickness="1.8"
+                                  Width="9" Height="9"
+                                  Stretch="Uniform"
+                                  Visibility="Collapsed"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                        </Border>
+                        <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource RetroCheckBox}" />
+    <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource RetroTextBox}" />
+    <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource RetroComboBox}" />
+    <Style TargetType="{x:Type RadioButton}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+    </Style>
+    <Style TargetType="{x:Type ListBox}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}" />
+    </Style>
+    <Style TargetType="{x:Type ListBoxItem}">
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                    <Border x:Name="ItemBorder"
+                            Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource HoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <Style x:Key="RetroSunkenSurface" TargetType="{x:Type Border}">
         <Setter Property="SnapsToDevicePixels" Value="True" />

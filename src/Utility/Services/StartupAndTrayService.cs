@@ -96,6 +96,15 @@ public sealed class StartupAndTrayService : IDisposable
             {
                 key.DeleteValue(AppName, throwOnMissingValue: false);
             }
+
+            using var approved = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run");
+            if (approved is not null)
+            {
+                if (enabled)
+                    approved.SetValue(AppName, new byte[] { 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, RegistryValueKind.Binary);
+                else
+                    approved.DeleteValue(AppName, throwOnMissingValue: false);
+            }
         }
         catch { }
     }

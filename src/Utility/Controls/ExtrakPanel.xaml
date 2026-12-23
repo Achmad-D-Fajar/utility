@@ -163,8 +163,8 @@
                 <Border x:Name="SigReturnBanner" Grid.Row="0" Visibility="Collapsed" Margin="0,0,0,3" Padding="8,5" Background="{DynamicResource SelectionBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button x:Name="SigReturnUseBtn" Style="{StaticResource RetroPrimaryButton}" Content="Use Signature in Edit →" Padding="10,2" Margin="0,0,5,0" IsEnabled="False" Click="UseSigInEditReturn_Click" />
-                            <Button Style="{StaticResource RetroRowActionButton}" Content="Cancel" Click="CancelReturnToEdit_Click" />
+                            <Button x:Name="SigReturnUseBtn" Style="{StaticResource RetroPrimaryButton}" Content="Use Signature in Edit →" Padding="10,2" Margin="0,0,5,0" IsEnabled="False" Click="UseSigInEdidReturn_Click" />
+                            <Button Style="{StaticResource RetroRowActionButton}" Content="Cancel" Click="CancelReturnToEdid_Click" />
                         </StackPanel>
                         <TextBlock x:Name="SigReturnBannerText" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" Text="Extracting signature for Edit — load a photo/scan/PDF and click Extract Signature." />
                     </DockPanel>
@@ -183,8 +183,8 @@
                         <TextBlock x:Name="SigSensitivityLabel" Text="50" FontFamily="{DynamicResource MonoFontFamily}" FontSize="11" Width="24" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <CheckBox x:Name="SigAutoCropCheck" Content="Auto-crop" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <Button Style="{StaticResource RetroPrimaryButton}" Content="Extract Signature" Padding="12,2" Margin="0,0,6,0" Click="ExtractSignature_Click" />
-                        <Button x:Name="SigStampPdfBtn" Style="{StaticResource RetroButton}" Content="Stamp on PDF (Edit)" Margin="0,0,4,0" IsEnabled="False" Click="StampSigOnPdf_Click" />
-                        <Button x:Name="SigStampImgBtn" Style="{StaticResource RetroButton}" Content="Stamp on Image (Edit)" Margin="0,0,4,0" IsEnabled="False" Click="StampSigOnImage_Click" />
+                        <Button x:Name="SigStampPdfBtn" Style="{StaticResource RetroButton}" Content="Stamp on PDF (Edid)" Margin="0,0,4,0" IsEnabled="False" Click="StampSigOnPdf_Click" />
+                        <Button x:Name="SigStampImgBtn" Style="{StaticResource RetroButton}" Content="Stamp on Image (Edid)" Margin="0,0,4,0" IsEnabled="False" Click="StampSigOnImage_Click" />
                         <Button x:Name="SigSaveLibBtn" Style="{StaticResource RetroRowActionButton}" Content="Save to Library" Margin="0,0,4,0" IsEnabled="False" Click="SaveSigToLibrary_Click" />
                         <Button x:Name="SigCopyBtn" Style="{StaticResource RetroRowActionButton}" Content="Copy PNG" Margin="0,0,4,0" IsEnabled="False" Click="CopySigPng_Click" />
                         <Button x:Name="SigOpenBtn" Style="{StaticResource RetroRowActionButton}" Content="Open" Margin="0,0,4,0" IsEnabled="False" Click="OpenSig_Click" />

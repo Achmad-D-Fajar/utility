@@ -51,7 +51,7 @@ public static class ExplorerContextMenuService
                 ("",         "01_drop",     "Open in Utility (Drop Anything)", $"\"{exe}\" --drop \"%1\""),
                 ("konvert",  "02_konvert",  "Convert with Konvert",            $"\"{exe}\" --open konvert \"%1\""),
                 ("kompress", "03_kompress", "Compress with Kompress",          $"\"{exe}\" --open kompress \"%1\""),
-                ("edit",     "04_edit",     "Edit with Edit",                  $"\"{exe}\" --open edit \"%1\""),
+                ("edid",     "04_edid",     "Edit with Edid",                  $"\"{exe}\" --open edid \"%1\""),
                 ("bgdel",    "05_bgdel",    "Remove Background (BgDel)",       $"\"{exe}\" --open bgdel \"%1\""),
                 ("extrak",   "06_extrak",   "Extract with Extrak",             $"\"{exe}\" --open extrak \"%1\""),
                 ("kyuer",     "07_kyuer",     "QR Logo / Batch in Kyuer",         $"\"{exe}\" --open kyuer \"%1\""),

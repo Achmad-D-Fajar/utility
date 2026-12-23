@@ -356,10 +356,10 @@
                                 <Button x:Name="RevealLastBtn" Style="{StaticResource RetroRowActionButton}" Content="Folder" IsEnabled="False" Click="RevealLast_Click" />
                             </WrapPanel>
                             <WrapPanel>
-                                <TextBlock Text="Send to Edit:" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                <Button Style="{StaticResource RetroRowActionButton}" Content="Stamp PDF" Margin="0,0,4,0" Tag="pdf" Click="SendToEdit_Click" />
-                                <Button Style="{StaticResource RetroRowActionButton}" Content="Stamp Image" Margin="0,0,4,0" Tag="image" Click="SendToEdit_Click" />
-                                <Button Style="{StaticResource RetroRowActionButton}" Content="To Slate" Tag="slate" Click="SendToEdit_Click" />
+                                <TextBlock Text="Send to Edid:" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Stamp PDF" Margin="0,0,4,0" Tag="pdf" Click="SendToEdid_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Stamp Image" Margin="0,0,4,0" Tag="image" Click="SendToEdid_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="To Slate" Tag="slate" Click="SendToEdid_Click" />
                             </WrapPanel>
                         </StackPanel>
                     </Border>

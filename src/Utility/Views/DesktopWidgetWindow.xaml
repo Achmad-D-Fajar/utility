@@ -29,30 +29,30 @@
             <Border BorderThickness="0,0,1,1" BorderBrush="{DynamicResource BevelDarkBrush}" Padding="3">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="24" />
+                        <RowDefinition Height="28" />
                         <RowDefinition Height="*" />
-                        <RowDefinition Height="22" />
+                        <RowDefinition Height="24" />
                     </Grid.RowDefinitions>
 
                     <!-- Title Bar -->
-                    <Border Grid.Row="0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <Border x:Name="TitleBarBorder" Grid.Row="0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                 <GradientStop Color="{DynamicResource TitleBarStartColor}" Offset="0" />
                                 <GradientStop Color="{DynamicResource TitleBarEndColor}" Offset="1" />
                             </LinearGradientBrush>
                         </Border.Background>
-                        <Grid Margin="5,0,3,0">
+                        <Grid Margin="8,0,4,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Image Source="../Assets/utility.ico" Width="14" Height="14" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,5,0" />
-                                <TextBlock Text="Utility" Foreground="{DynamicResource TitleBarTextBrush}" FontWeight="SemiBold" FontSize="11.5" VerticalAlignment="Center" />
-                                <Border Margin="5,0,0,0" Padding="4,0" Background="#253827" BorderBrush="#68B071" BorderThickness="1" VerticalAlignment="Center">
-                                    <TextBlock Text="LOCAL" FontFamily="{DynamicResource MonoFontFamily}" FontSize="8" FontWeight="Bold" Foreground="#A9F0B2" />
+                                <Image Source="../Assets/utility.ico" Width="16" Height="16" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,6,0" />
+                                <TextBlock Text="Utility" Foreground="{DynamicResource TitleBarTextBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                                <Border Margin="6,0,0,0" Padding="4,0" Background="{DynamicResource SelectionBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1" VerticalAlignment="Center">
+                                    <TextBlock Text="LOCAL" FontFamily="{DynamicResource MonoFontFamily}" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource InkPrimaryBrush}" />
                                 </Border>
                             </StackPanel>
 
@@ -60,16 +60,19 @@
                                 <Button Style="{StaticResource TitleBarIconButton}" Width="Auto" Padding="5,0" FontSize="9" FontFamily="{DynamicResource MonoFontFamily}" Content="Ctrl+K" ToolTip="Quick Launcher (Ctrl+K)" Click="QuickLauncher_Click" />
                                 <Button Style="{StaticResource TitleBarIconButton}" Width="Auto" Padding="4,0" FontSize="9" Content="Fit" ToolTip="Snap between Table &amp; Task and Inbox on right side" Click="SnapRightSlot_Click" />
                                 <ToggleButton x:Name="PinToggle" Style="{StaticResource TitleBarToggleButton}" ToolTip="Pin widget to desktop (survives Win+D)" Click="PinToggle_Click">
-                                    <Path Data="{StaticResource IconPinGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.2" Width="9" Height="9" Stretch="Uniform" />
+                                    <Path Data="{StaticResource IconPinGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.3" Width="11" Height="11" Stretch="Uniform" />
                                 </ToggleButton>
-                                <ToggleButton x:Name="LockToggle" Style="{StaticResource TitleBarToggleButton}" ToolTip="Lock widget position" Click="LockToggle_Click">
-                                    <Path x:Name="LockIconPath" Data="{StaticResource IconUnlockGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.3" Width="9" Height="9" Stretch="Uniform" />
+                                <ToggleButton x:Name="LockToggle" Style="{StaticResource TitleBarToggleButton}" ToolTip="Lock position and size" Click="LockToggle_Click">
+                                    <Path x:Name="LockIconPath" Data="{StaticResource IconUnlockGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.35" Width="11" Height="11" Stretch="Uniform" />
                                 </ToggleButton>
                                 <Button Style="{StaticResource TitleBarIconButton}" ToolTip="Settings &amp; Themes" Click="Settings_Click">
-                                    <Path Data="{StaticResource IconSettingsGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.3" Width="9" Height="9" Stretch="Uniform" />
+                                    <Path Data="{StaticResource IconSettingsGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.35" Width="11" Height="11" Stretch="Uniform" />
                                 </Button>
                                 <Button Style="{StaticResource TitleBarIconButton}" ToolTip="Hide widget to tray" Click="Hide_Click">
-                                    <Path Data="{StaticResource IconMinimizeGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.6" Width="8" Height="8" Stretch="Uniform" />
+                                    <Path Data="{StaticResource IconMinimizeGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.6" Width="10" Height="10" Stretch="Uniform" />
+                                </Button>
+                                <Button Style="{StaticResource TitleBarIconButton}" ToolTip="Exit widget" Click="Exit_Click">
+                                    <Path Data="{StaticResource IconCloseGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.5" Width="9" Height="9" Stretch="Uniform" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -114,7 +117,7 @@
                                             <Button Style="{StaticResource RetroPrimaryButton}" Content="Choose file" FontSize="10.5" MinHeight="22" Padding="9,2" Margin="0,0,4,3" Click="ChooseFile_Click" />
                                             <Button Style="{StaticResource RetroRowActionButton}" Content="Paste" FontSize="10.5" MinHeight="22" Padding="8,2" Margin="0,0,0,3" ToolTip="Paste file, screenshot, or URL (Ctrl+V)" Click="PasteClipboard_Click" />
                                         </WrapPanel>
-                                        <TextBlock Text="● Offline · nothing leaves PC" FontSize="8.5" HorizontalAlignment="Center" Foreground="#2E7D32" FontWeight="SemiBold" Margin="0,4,0,0" />
+                                        <TextBlock Text="● Offline · nothing leaves PC" FontSize="8.5" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" Margin="0,4,0,0" />
                                         <TextBlock x:Name="DropHintText" Visibility="Collapsed" Margin="0,4,0,0" FontSize="9.5" TextAlignment="Center" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
@@ -163,14 +166,19 @@
                         </DockPanel>
                     </Grid>
 
-                    <!-- Bottom Open Main Bar -->
-                    <Button Grid.Row="2"
-                            Style="{StaticResource RetroPrimaryButton}"
-                            Content="Open Utility Window"
-                            FontSize="10.5"
-                            MinHeight="20"
-                            Padding="4,1"
-                            Click="OpenMain_Click" />
+                    <!-- Unified 24px Status Bar -->
+                    <Border Grid.Row="2" Padding="6,2" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right"
+                                    Style="{StaticResource RetroPrimaryButton}"
+                                    Content="Open Utility →"
+                                    FontSize="10"
+                                    MinHeight="18"
+                                    Padding="8,0"
+                                    Click="OpenMain_Click" />
+                            <TextBlock Text="Offline · local only" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                        </DockPanel>
+                    </Border>
                 </Grid>
             </Border>
         </Border>

@@ -27,7 +27,7 @@ def _emit(payload: dict[str, Any]) -> None:
 
 
 def _cmd_health(apps_csv: str = "") -> int:
-    all_apps = ("konvert", "grappost", "bgdel", "kompress", "edit", "extrak", "kyuer")
+    all_apps = ("konvert", "grappost", "bgdel", "kompress", "edid", "extrak", "kyuer")
     if apps_csv.strip():
         requested = [a.strip().lower() for a in apps_csv.split(",") if a.strip().lower() in all_apps]
         # preserve order, dedupe
@@ -95,18 +95,18 @@ def _cmd_health(apps_csv: str = "") -> int:
         except Exception as exc:
             payload["kompress"] = {"available": False, "error": str(exc)}
 
-    if "edit" in selected:
+    if "edid" in selected:
         try:
-            from backend.edit.editor import edit_engines_summary as e_summary
+            from backend.edid.editor import edid_engines_summary as e_summary
 
             e_eng = e_summary()
-            payload["edit"] = {
+            payload["edid"] = {
                 "active_engines": sum(1 for e in e_eng if e["available"]),
                 "total_engines": len(e_eng),
                 "engines": e_eng,
             }
         except Exception as exc:
-            payload["edit"] = {"available": False, "error": str(exc)}
+            payload["edid"] = {"available": False, "error": str(exc)}
 
     if "extrak" in selected:
         try:
@@ -375,8 +375,8 @@ def _cmd_kompress_pack(files_json: str, out_path_str: str, options_json: str) ->
         return 1
 
 
-def _cmd_edit_probe(src_str: str) -> int:
-    from backend.edit.editor import probe_file
+def _cmd_edid_probe(src_str: str) -> int:
+    from backend.edid.editor import probe_file
 
     try:
         info = probe_file(src_str)
@@ -387,8 +387,8 @@ def _cmd_edit_probe(src_str: str) -> int:
         return 1
 
 
-def _cmd_edit_pdf_preview(src_str: str, out_path_str: str, options_json: str) -> int:
-    from backend.edit.editor import render_pdf_page
+def _cmd_edid_pdf_preview(src_str: str, out_path_str: str, options_json: str) -> int:
+    from backend.edid.editor import render_pdf_page
 
     opts = json.loads(options_json) if options_json else {}
     page_idx = int(opts.get("page") or 1)
@@ -402,8 +402,8 @@ def _cmd_edit_pdf_preview(src_str: str, out_path_str: str, options_json: str) ->
         return 1
 
 
-def _cmd_edit_run(src_str: str, out_dir_str: str, options_json: str) -> int:
-    from backend.edit.editor import edit_file
+def _cmd_edid_run(src_str: str, out_dir_str: str, options_json: str) -> int:
+    from backend.edid.editor import edid_file
 
     src = Path(src_str)
     if not src.is_file():
@@ -423,7 +423,7 @@ def _cmd_edit_run(src_str: str, out_dir_str: str, options_json: str) -> int:
         _emit({"event": "progress", "progress": round(pct, 1), "stage": stage})
 
     try:
-        res = edit_file(src, out_dir, op, options, _cb)
+        res = edid_file(src, out_dir, op, options, _cb)
         _emit({"event": "done", **res})
         return 0
     except Exception as exc:
@@ -431,8 +431,8 @@ def _cmd_edit_run(src_str: str, out_dir_str: str, options_json: str) -> int:
         return 1
 
 
-def _cmd_edit_slate(out_dir_str: str, options_json: str) -> int:
-    from backend.edit.editor import create_slate
+def _cmd_edid_slate(out_dir_str: str, options_json: str) -> int:
+    from backend.edid.editor import create_slate
 
     options = json.loads(options_json) if options_json else {}
     last_emit = 0.0
@@ -565,10 +565,10 @@ def main() -> int:
             "bgdel-remove",
             "kompress-run",
             "kompress-pack",
-            "edit-probe",
-            "edit-pdf-preview",
-            "edit-run",
-            "edit-slate",
+            "edid-probe",
+            "edid-pdf-preview",
+            "edid-run",
+            "edid-slate",
             "extrak-models",
             "extrak-run",
             "extrak-transcribe",
@@ -614,14 +614,14 @@ def main() -> int:
         return _cmd_kompress_run(args.src, args.out_dir, args.options)
     if args.cmd == "kompress-pack":
         return _cmd_kompress_pack(args.files_json, args.out_path, args.options)
-    if args.cmd == "edit-probe":
-        return _cmd_edit_probe(args.src)
-    if args.cmd == "edit-pdf-preview":
-        return _cmd_edit_pdf_preview(args.src, args.out_path, args.options)
-    if args.cmd == "edit-run":
-        return _cmd_edit_run(args.src, args.out_dir, args.options)
-    if args.cmd == "edit-slate":
-        return _cmd_edit_slate(args.out_dir, args.options)
+    if args.cmd == "edid-probe":
+        return _cmd_edid_probe(args.src)
+    if args.cmd == "edid-pdf-preview":
+        return _cmd_edid_pdf_preview(args.src, args.out_path, args.options)
+    if args.cmd == "edid-run":
+        return _cmd_edid_run(args.src, args.out_dir, args.options)
+    if args.cmd == "edid-slate":
+        return _cmd_edid_slate(args.out_dir, args.options)
     if args.cmd == "extrak-models":
         return _cmd_extrak_models()
     if args.cmd == "extrak-run":

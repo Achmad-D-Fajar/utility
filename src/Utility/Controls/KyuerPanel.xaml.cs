@@ -26,7 +26,7 @@ public partial class KyuerPanel : System.Windows.Controls.UserControl
     private CancellationTokenSource? _opCts;
 
     public event Action<string, string>? FileProcessed;
-    public event Action<string, string>? SendToEditRequested; // (pngPath, "pdf" | "image" | "slate")
+    public event Action<string, string>? SendToEdidRequested; // (pngPath, "pdf" | "image" | "slate")
 
     public KyuerPanel(UtilityConfigService configService, UtilityConfig config, PythonBridge bridge, Action<string> setStatus)
     {
@@ -609,7 +609,7 @@ public partial class KyuerPanel : System.Windows.Controls.UserControl
         catch (Exception ex) { _setStatus($"Copy failed: {ex.Message}"); }
     }
 
-    private async void SendToEdit_Click(object sender, RoutedEventArgs e)
+    private async void SendToEdid_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button b || b.Tag is not string target) return;
         try
@@ -618,7 +618,7 @@ public partial class KyuerPanel : System.Windows.Controls.UserControl
             var opts = BuildOptionsJson("png");
             using var doc = await _bridge.RunSingleAsync(["--cmd", "kyuer-export", "--out-path", outPng, "--options", opts]);
             if (doc is not null && File.Exists(outPng))
-                SendToEditRequested?.Invoke(outPng, target);
+                SendToEdidRequested?.Invoke(outPng, target);
         }
         catch (Exception ex) { _setStatus($"Handoff failed: {ex.Message}"); }
     }

@@ -11,7 +11,7 @@ public sealed class UtilityConfig
     // Desktop launcher widget
     public bool WidgetPinToDesktop { get; set; } = true;
     public bool WidgetLockPosition { get; set; }
-    public bool AutoStartWithWindows { get; set; }
+    public bool AutoStartWithWindows { get; set; } = true;
     public double WidgetLeft { get; set; } = 1494;
     public double WidgetTop { get; set; } = 462;
     public double WidgetWidth { get; set; } = 426;
@@ -58,9 +58,9 @@ public sealed class UtilityConfig
     public bool KompressSaveBesideSource { get; set; } = true;
     public string KompressCustomOutputDir { get; set; } = "";
 
-    // Edit
-    public bool EditSaveBesideSource { get; set; } = true;
-    public string EditCustomOutputDir { get; set; } = "";
+    // Edid
+    public bool EdidSaveBesideSource { get; set; } = true;
+    public string EdidCustomOutputDir { get; set; } = "";
 
     // Extrak
     public bool ExtrakSaveBesideSource { get; set; } = true;

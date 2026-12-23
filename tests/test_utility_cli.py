@@ -42,7 +42,7 @@ def test_unified_health() -> None:
     assert health["grappost"]["active_engines"] >= 3
     assert len(health["bgdel"]["models"]) >= 5
     assert health["kompress"]["active_engines"] >= 4
-    assert health["edit"]["active_engines"] >= 4
+    assert health["edid"]["active_engines"] >= 4
     assert health["extrak"]["active_engines"] >= 5
     assert health["kyuer"]["active_engines"] >= 3
 
@@ -300,7 +300,7 @@ def test_kompress_video_and_audio(tmp_path: Path) -> None:
     assert done_aud["output_size"] < aud_src.stat().st_size
 
 
-def test_edit_video_operations(tmp_path: Path) -> None:
+def test_edid_video_operations(tmp_path: Path) -> None:
     import imageio_ffmpeg
 
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
@@ -330,60 +330,60 @@ def test_edit_video_operations(tmp_path: Path) -> None:
     Image.new("RGBA", (80, 40), (220, 40, 40, 200)).save(logo)
 
     # Probe
-    p = _run_cli(["--cmd", "edit-probe", "--src", str(vid)])[-1]["data"]
+    p = _run_cli(["--cmd", "edid-probe", "--src", str(vid)])[-1]["data"]
     assert p["category"] == "video" and p["has_audio"] and abs(p["duration"] - 4.0) < 0.3
 
     # Trim (1s-3s -> ~2s)
-    t_res = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "trim", "start": "00:01", "end": "00:03"})])[-1]
+    t_res = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "trim", "start": "00:01", "end": "00:03"})])[-1]
     assert t_res["event"] == "done" and Path(t_res["output_path"]).is_file()
-    t_probe = _run_cli(["--cmd", "edit-probe", "--src", t_res["output_path"]])[-1]["data"]
+    t_probe = _run_cli(["--cmd", "edid-probe", "--src", t_res["output_path"]])[-1]["data"]
     assert 1.7 <= t_probe["duration"] <= 2.3
 
     # Split (interval 2s -> 2 files)
-    sp_res = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "split", "split_mode": "interval", "chunk_seconds": 2})])[-1]
+    sp_res = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "split", "split_mode": "interval", "chunk_seconds": 2})])[-1]
     assert sp_res["event"] == "done" and len(sp_res["output_files"]) == 2
 
     # Chop (remove 00:01-00:02 -> ~3s)
-    ch_res = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "chop", "ranges": "00:01-00:02"})])[-1]
+    ch_res = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "chop", "ranges": "00:01-00:02"})])[-1]
     assert ch_res["event"] == "done"
-    ch_probe = _run_cli(["--cmd", "edit-probe", "--src", ch_res["output_path"]])[-1]["data"]
+    ch_probe = _run_cli(["--cmd", "edid-probe", "--src", ch_res["output_path"]])[-1]["data"]
     assert 2.6 <= ch_probe["duration"] <= 3.4
 
     # Speed 2x (~2s) and 0.5x (~8s)
-    s2 = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "speed", "speed": 2.0})])[-1]
+    s2 = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "speed", "speed": 2.0})])[-1]
     assert s2["event"] == "done"
-    s2_probe = _run_cli(["--cmd", "edit-probe", "--src", s2["output_path"]])[-1]["data"]
+    s2_probe = _run_cli(["--cmd", "edid-probe", "--src", s2["output_path"]])[-1]["data"]
     assert 1.6 <= s2_probe["duration"] <= 2.4
 
-    sh = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "speed", "speed": 0.5})])[-1]
+    sh = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "speed", "speed": 0.5})])[-1]
     assert sh["event"] == "done"
-    sh_probe = _run_cli(["--cmd", "edit-probe", "--src", sh["output_path"]])[-1]["data"]
+    sh_probe = _run_cli(["--cmd", "edid-probe", "--src", sh["output_path"]])[-1]["data"]
     assert 7.2 <= sh_probe["duration"] <= 8.8
 
     # Reframe 9:16 with blur background -> portrait
-    rf = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "reframe", "aspect": "9:16", "reframe_mode": "blur"})])[-1]
+    rf = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "reframe", "aspect": "9:16", "reframe_mode": "blur"})])[-1]
     assert rf["event"] == "done"
-    rf_probe = _run_cli(["--cmd", "edit-probe", "--src", rf["output_path"]])[-1]["data"]
+    rf_probe = _run_cli(["--cmd", "edid-probe", "--src", rf["output_path"]])[-1]["data"]
     assert rf_probe["height"] > rf_probe["width"]
 
     # Add media: overlay PNG logo, mix audio, join clip
-    ov = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "add_media", "media_mode": "overlay", "extra_path": str(logo), "position": "top-right", "scale_pct": 20, "opacity": 80})])[-1]
+    ov = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "add_media", "media_mode": "overlay", "extra_path": str(logo), "position": "top-right", "scale_pct": 20, "opacity": 80})])[-1]
     assert ov["event"] == "done" and Path(ov["output_path"]).is_file()
 
-    mx = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "add_media", "media_mode": "audio", "extra_path": str(aud), "audio_mode": "mix", "orig_volume": 80, "add_volume": 100})])[-1]
+    mx = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "add_media", "media_mode": "audio", "extra_path": str(aud), "audio_mode": "mix", "orig_volume": 80, "add_volume": 100})])[-1]
     assert mx["event"] == "done" and Path(mx["output_path"]).is_file()
 
-    jn = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "add_media", "media_mode": "join", "extra_paths": [str(logo)], "image_duration": 1.5})])[-1]
+    jn = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "add_media", "media_mode": "join", "extra_paths": [str(logo)], "image_duration": 1.5})])[-1]
     assert jn["event"] == "done"
-    jn_probe = _run_cli(["--cmd", "edit-probe", "--src", jn["output_path"]])[-1]["data"]
+    jn_probe = _run_cli(["--cmd", "edid-probe", "--src", jn["output_path"]])[-1]["data"]
     assert jn_probe["duration"] >= 5.0
 
     # Volume boost + normalize
-    vl = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "volume", "volume_pct": 180, "normalize": True})])[-1]
+    vl = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "volume", "volume_pct": 180, "normalize": True})])[-1]
     assert vl["event"] == "done" and Path(vl["output_path"]).is_file()
 
 
-def test_edit_audio_operations(tmp_path: Path) -> None:
+def test_edid_audio_operations(tmp_path: Path) -> None:
     import imageio_ffmpeg
 
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
@@ -392,53 +392,53 @@ def test_edit_audio_operations(tmp_path: Path) -> None:
     subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=4", str(aud)], check=True)
     subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=330:duration=2", str(aud2)], check=True)
 
-    tr = _run_cli(["--cmd", "edit-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "trim", "start": "1", "end": "3"})])[-1]
+    tr = _run_cli(["--cmd", "edid-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "trim", "start": "1", "end": "3"})])[-1]
     assert tr["event"] == "done" and Path(tr["output_path"]).is_file()
 
-    ch = _run_cli(["--cmd", "edit-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "chop", "ranges": "1-2"})])[-1]
+    ch = _run_cli(["--cmd", "edid-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "chop", "ranges": "1-2"})])[-1]
     assert ch["event"] == "done"
-    assert 2.6 <= _run_cli(["--cmd", "edit-probe", "--src", ch["output_path"]])[-1]["data"]["duration"] <= 3.4
+    assert 2.6 <= _run_cli(["--cmd", "edid-probe", "--src", ch["output_path"]])[-1]["data"]["duration"] <= 3.4
 
     # 0.25x requires chained atempo=0.5,atempo=0.5
-    sp_slow = _run_cli(["--cmd", "edit-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "speed", "speed": 0.25})])[-1]
+    sp_slow = _run_cli(["--cmd", "edid-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "speed", "speed": 0.25})])[-1]
     assert sp_slow["event"] == "done"
-    assert _run_cli(["--cmd", "edit-probe", "--src", sp_slow["output_path"]])[-1]["data"]["duration"] >= 14.0
+    assert _run_cli(["--cmd", "edid-probe", "--src", sp_slow["output_path"]])[-1]["data"]["duration"] >= 14.0
 
-    vl = _run_cli(["--cmd", "edit-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "volume", "volume_pct": 180, "fade_in": "0.5", "fade_out": "0.5"})])[-1]
+    vl = _run_cli(["--cmd", "edid-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "volume", "volume_pct": 180, "fade_in": "0.5", "fade_out": "0.5"})])[-1]
     assert vl["event"] == "done"
 
-    sp = _run_cli(["--cmd", "edit-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "split", "split_mode": "interval", "chunk_seconds": 2})])[-1]
+    sp = _run_cli(["--cmd", "edid-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "split", "split_mode": "interval", "chunk_seconds": 2})])[-1]
     assert sp["event"] == "done" and len(sp["output_files"]) == 2
 
-    jm = _run_cli(["--cmd", "edit-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "join_mix", "audio_mode": "mix", "extra_path": str(aud2), "orig_volume": 100, "add_volume": 70})])[-1]
+    jm = _run_cli(["--cmd", "edid-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "join_mix", "audio_mode": "mix", "extra_path": str(aud2), "orig_volume": 100, "add_volume": 70})])[-1]
     assert jm["event"] == "done"
 
 
-def test_edit_image_and_pdf(tmp_path: Path) -> None:
+def test_edid_image_and_pdf(tmp_path: Path) -> None:
     import pymupdf
 
     img = tmp_path / "photo.png"
     Image.new("RGB", (400, 200), (80, 120, 160)).save(img)
 
-    cr = _run_cli(["--cmd", "edit-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "crop", "aspect": "1:1", "anchor": "center"})])[-1]
+    cr = _run_cli(["--cmd", "edid-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "crop", "aspect": "1:1", "anchor": "center"})])[-1]
     assert cr["event"] == "done"
     with Image.open(cr["output_path"]) as im:
         assert im.size == (200, 200)
 
-    rs = _run_cli(["--cmd", "edit-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "resize", "width": 100, "height": 0})])[-1]
+    rs = _run_cli(["--cmd", "edid-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "resize", "width": 100, "height": 0})])[-1]
     assert rs["event"] == "done"
     with Image.open(rs["output_path"]) as im:
         assert im.size == (100, 50)
 
-    rt = _run_cli(["--cmd", "edit-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "rotate_flip", "angle": 90, "flip_h": True})])[-1]
+    rt = _run_cli(["--cmd", "edid-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "rotate_flip", "angle": 90, "flip_h": True})])[-1]
     assert rt["event"] == "done"
     with Image.open(rt["output_path"]) as im:
         assert im.size == (200, 400)
 
-    ad = _run_cli(["--cmd", "edit-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "adjust", "brightness": 1.2, "contrast": 1.1, "grayscale": True})])[-1]
+    ad = _run_cli(["--cmd", "edid-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "adjust", "brightness": 1.2, "contrast": 1.1, "grayscale": True})])[-1]
     assert ad["event"] == "done"
 
-    wm = _run_cli(["--cmd", "edit-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "overlay", "text": "DRAFT", "position": "bottom-right", "opacity": 80})])[-1]
+    wm = _run_cli(["--cmd", "edid-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "overlay", "text": "DRAFT", "position": "bottom-right", "opacity": 80})])[-1]
     assert wm["event"] == "done"
 
     # PDF with 4 pages
@@ -450,26 +450,26 @@ def test_edit_image_and_pdf(tmp_path: Path) -> None:
     doc.save(pdf)
     doc.close()
 
-    pv = _run_cli(["--cmd", "edit-pdf-preview", "--src", str(pdf), "--out-path", str(tmp_path / "prev.png"), "--options", json.dumps({"page": 2})])[-1]
+    pv = _run_cli(["--cmd", "edid-pdf-preview", "--src", str(pdf), "--out-path", str(tmp_path / "prev.png"), "--options", json.dumps({"page": 2})])[-1]
     assert pv["event"] == "preview" and Path(pv["preview_path"]).is_file() and pv["page_count"] == 4
 
-    ex = _run_cli(["--cmd", "edit-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "extract", "pages": "1, 3-4"})])[-1]
+    ex = _run_cli(["--cmd", "edid-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "extract", "pages": "1, 3-4"})])[-1]
     assert ex["event"] == "done" and pymupdf.open(ex["output_path"]).page_count == 3
 
-    dl = _run_cli(["--cmd", "edit-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "delete", "pages": "2"})])[-1]
+    dl = _run_cli(["--cmd", "edid-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "delete", "pages": "2"})])[-1]
     assert dl["event"] == "done" and pymupdf.open(dl["output_path"]).page_count == 3
 
-    ps = _run_cli(["--cmd", "edit-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "split", "chunk_pages": 2})])[-1]
+    ps = _run_cli(["--cmd", "edid-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "split", "chunk_pages": 2})])[-1]
     assert ps["event"] == "done" and len(ps["output_files"]) == 2
 
-    pr = _run_cli(["--cmd", "edit-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "rotate", "pages": "all", "angle": 90})])[-1]
+    pr = _run_cli(["--cmd", "edid-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "rotate", "pages": "all", "angle": 90})])[-1]
     assert pr["event"] == "done"
 
-    pw = _run_cli(["--cmd", "edit-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "watermark", "text": "CONFIDENTIAL", "add_page_numbers": True})])[-1]
+    pw = _run_cli(["--cmd", "edid-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "watermark", "text": "CONFIDENTIAL", "add_page_numbers": True})])[-1]
     assert pw["event"] == "done"
 
 
-def test_edit_silence_censor_subs_and_pdf_sign_lock(tmp_path: Path) -> None:
+def test_edid_silence_censor_subs_and_pdf_sign_lock(tmp_path: Path) -> None:
     import imageio_ffmpeg
     import pymupdf
 
@@ -485,9 +485,9 @@ def test_edit_silence_censor_subs_and_pdf_sign_lock(tmp_path: Path) -> None:
         "-filter_complex", "[0:a][1:a][2:a]concat=n=3:v=0:a=1[outa]",
         "-map", "[outa]", str(aud),
     ], check=True)
-    rs_aud = _run_cli(["--cmd", "edit-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "remove_silence", "noise_db": -35, "min_silence": 0.4, "margin_sec": 0.1})])[-1]
+    rs_aud = _run_cli(["--cmd", "edid-run", "--src", str(aud), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "remove_silence", "noise_db": -35, "min_silence": 0.4, "margin_sec": 0.1})])[-1]
     assert rs_aud["event"] == "done"
-    rs_aud_dur = _run_cli(["--cmd", "edit-probe", "--src", rs_aud["output_path"]])[-1]["data"]["duration"]
+    rs_aud_dur = _run_cli(["--cmd", "edid-probe", "--src", rs_aud["output_path"]])[-1]["data"]["duration"]
     assert 1.8 <= rs_aud_dur <= 2.6
 
     # Video with silent gap + subtitle burn-in + censor
@@ -499,17 +499,17 @@ def test_edit_silence_censor_subs_and_pdf_sign_lock(tmp_path: Path) -> None:
         "-c:v", "libx264", "-crf", "24", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-shortest", str(vid),
     ], check=True)
-    rs_vid = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "remove_silence", "noise_db": -35, "min_silence": 0.4, "margin_sec": 0.1})])[-1]
+    rs_vid = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "remove_silence", "noise_db": -35, "min_silence": 0.4, "margin_sec": 0.1})])[-1]
     assert rs_vid["event"] == "done"
-    rs_vid_dur = _run_cli(["--cmd", "edit-probe", "--src", rs_vid["output_path"]])[-1]["data"]["duration"]
+    rs_vid_dur = _run_cli(["--cmd", "edid-probe", "--src", rs_vid["output_path"]])[-1]["data"]["duration"]
     assert 1.8 <= rs_vid_dur <= 2.7
 
-    vc = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "censor", "censor_mode": "pixelate", "strength": 5, "x_pct": 20, "y_pct": 20, "w_pct": 40, "h_pct": 40})])[-1]
+    vc = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "censor", "censor_mode": "pixelate", "strength": 5, "x_pct": 20, "y_pct": 20, "w_pct": 40, "h_pct": 40})])[-1]
     assert vc["event"] == "done" and Path(vc["output_path"]).is_file()
 
     srt = tmp_path / "test.srt"
     srt.write_text("1\n00:00:00,000 --> 00:00:02,500\nHello Utility!\n", encoding="utf-8")
-    vs = _run_cli(["--cmd", "edit-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "subtitles", "extra_path": str(srt), "font_size": 20, "margin_v": 16})])[-1]
+    vs = _run_cli(["--cmd", "edid-run", "--src", str(vid), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "subtitles", "extra_path": str(srt), "font_size": 20, "margin_v": 16})])[-1]
     assert vs["event"] == "done" and Path(vs["output_path"]).is_file()
 
     # Image censor (blur & pixelate)
@@ -517,7 +517,7 @@ def test_edit_silence_censor_subs_and_pdf_sign_lock(tmp_path: Path) -> None:
     im = Image.new("RGB", (200, 200), (240, 240, 240))
     ImageDraw.Draw(im).rectangle((60, 60, 140, 140), fill=(20, 80, 180))
     im.save(img)
-    ic = _run_cli(["--cmd", "edit-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "censor", "censor_mode": "blur", "strength": 6, "x_pct": 25, "y_pct": 25, "w_pct": 50, "h_pct": 50})])[-1]
+    ic = _run_cli(["--cmd", "edid-run", "--src", str(img), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "censor", "censor_mode": "blur", "strength": 6, "x_pct": 25, "y_pct": 25, "w_pct": 50, "h_pct": 50})])[-1]
     assert ic["event"] == "done" and Path(ic["output_path"]).is_file()
 
     # Real Extrak signature extraction -> Edit PDF stamp_sig -> PDF protect lock & unlock
@@ -539,16 +539,16 @@ def test_edit_silence_censor_subs_and_pdf_sign_lock(tmp_path: Path) -> None:
     doc.save(pdf)
     doc.close()
 
-    signed = _run_cli(["--cmd", "edit-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "stamp_sig", "extra_path": sig_png, "pages": "last", "x_pct": 75, "y_pct": 82, "width_pct": 28})])[-1]
+    signed = _run_cli(["--cmd", "edid-run", "--src", str(pdf), "--out-dir", str(tmp_path), "--options", json.dumps({"op": "stamp_sig", "extra_path": sig_png, "pages": "last", "x_pct": 75, "y_pct": 82, "width_pct": 28})])[-1]
     assert signed["event"] == "done" and Path(signed["output_path"]).is_file()
 
-    locked = _run_cli(["--cmd", "edit-run", "--src", signed["output_path"], "--out-dir", str(tmp_path), "--options", json.dumps({"op": "protect", "protect_mode": "lock", "password": "secret123"})])[-1]
+    locked = _run_cli(["--cmd", "edid-run", "--src", signed["output_path"], "--out-dir", str(tmp_path), "--options", json.dumps({"op": "protect", "protect_mode": "lock", "password": "secret123"})])[-1]
     assert locked["event"] == "done"
     ldoc = pymupdf.open(locked["output_path"])
     assert ldoc.needs_pass
     ldoc.close()
 
-    unlocked = _run_cli(["--cmd", "edit-run", "--src", locked["output_path"], "--out-dir", str(tmp_path), "--options", json.dumps({"op": "protect", "protect_mode": "unlock", "password": "secret123"})])[-1]
+    unlocked = _run_cli(["--cmd", "edid-run", "--src", locked["output_path"], "--out-dir", str(tmp_path), "--options", json.dumps({"op": "protect", "protect_mode": "unlock", "password": "secret123"})])[-1]
     assert unlocked["event"] == "done"
     udoc = pymupdf.open(unlocked["output_path"])
     assert not udoc.needs_pass
@@ -638,7 +638,7 @@ def test_bgdel_sticker_outline_and_shadow(tmp_path: Path) -> None:
         assert int(white_opaque.sum()) > 50
 
 
-def test_edit_slate_image_video_and_audio(tmp_path: Path) -> None:
+def test_edid_slate_image_video_and_audio(tmp_path: Path) -> None:
     import imageio_ffmpeg
 
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
@@ -650,7 +650,7 @@ def test_edit_slate_image_video_and_audio(tmp_path: Path) -> None:
     p_im.save(portrait)
 
     r_img = _run_cli([
-        "--cmd", "edit-slate",
+        "--cmd", "edid-slate",
         "--out-dir", str(tmp_path),
         "--options", json.dumps({
             "width": 354,
@@ -678,7 +678,7 @@ def test_edit_slate_image_video_and_audio(tmp_path: Path) -> None:
     ], check=True)
 
     r_vid = _run_cli([
-        "--cmd", "edit-slate",
+        "--cmd", "edid-slate",
         "--out-dir", str(tmp_path),
         "--options", json.dumps({
             "width": 720,
@@ -690,7 +690,7 @@ def test_edit_slate_image_video_and_audio(tmp_path: Path) -> None:
         }),
     ], timeout=120)[-1]
     assert r_vid["event"] == "done"
-    v_probe = _run_cli(["--cmd", "edit-probe", "--src", r_vid["output_path"]])[-1]["data"]
+    v_probe = _run_cli(["--cmd", "edid-probe", "--src", r_vid["output_path"]])[-1]["data"]
     assert v_probe["width"] == 720 and v_probe["height"] == 1280 and v_probe["has_audio"]
 
     # 3. Audio + cover image + title -> 640x640 slate MP4
@@ -702,7 +702,7 @@ def test_edit_slate_image_video_and_audio(tmp_path: Path) -> None:
     ], check=True)
 
     r_aud = _run_cli([
-        "--cmd", "edit-slate",
+        "--cmd", "edid-slate",
         "--out-dir", str(tmp_path),
         "--options", json.dumps({
             "width": 640,
@@ -716,7 +716,7 @@ def test_edit_slate_image_video_and_audio(tmp_path: Path) -> None:
         }),
     ], timeout=120)[-1]
     assert r_aud["event"] == "done"
-    a_probe = _run_cli(["--cmd", "edit-probe", "--src", r_aud["output_path"]])[-1]["data"]
+    a_probe = _run_cli(["--cmd", "edid-probe", "--src", r_aud["output_path"]])[-1]["data"]
     assert a_probe["width"] == 640 and a_probe["height"] == 640 and a_probe["has_video"] and a_probe["has_audio"]
 
 
@@ -900,11 +900,11 @@ def test_konvert_contact_sheet(tmp_path: Path) -> None:
 
 
 def test_health_filtered_apps() -> None:
-    events = _run_cli(["--cmd", "health", "--apps", "grappost,edit"])
+    events = _run_cli(["--cmd", "health", "--apps", "grappost,edid"])
     health = events[-1]
     assert health["event"] == "health"
     assert "grappost" in health
-    assert "edit" in health
+    assert "edid" in health
     for omitted in ("konvert", "bgdel", "kompress", "extrak", "kyuer"):
         assert omitted not in health
 

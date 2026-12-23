@@ -55,6 +55,7 @@ public partial class App : System.Windows.Application
         {
             LogCrash("AppDomain.UnhandledException", args.ExceptionObject as Exception);
         };
+        SessionEnding += (_, _) => ExitAll();
 
         base.OnStartup(e);
         var projectRoot = new PythonBridge().ProjectRoot;
@@ -99,6 +100,7 @@ public partial class App : System.Windows.Application
 
         if (config.ExplorerContextMenuEnabled)
             ExplorerContextMenuService.SetEnabled(true, _profile.EnabledApps);
+        StartupAndTrayService.SetAutoStart(config.AutoStartWithWindows);
 
         _widget = new DesktopWidgetWindow(configService, config, _profile.EnabledSet);
 
@@ -114,8 +116,10 @@ public partial class App : System.Windows.Application
         _widget.PipelineRequested += async (pid, files) => await _main.RunPipelineAsync(pid, files);
         _widget.QuickLauncherRequested += OpenQuickLauncher;
         _widget.SettingsRequested += () => _main.OpenSettings();
+        _widget.ExitRequested += ExitAll;
 
         _main.QuickLauncherRequested += OpenQuickLauncher;
+        _main.ExitRequested += ExitAll;
 
         _main.FileProcessed += (path, tool) => _widget.RecordRecentFile(path, tool);
         _main.ShowWidgetRequested += () => { _widget.Show(); };

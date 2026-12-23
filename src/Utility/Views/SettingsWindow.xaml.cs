@@ -14,6 +14,8 @@ public partial class SettingsWindow : Window
     private readonly RetroThemeService _themeService;
     private readonly string _projectRoot;
     private readonly IReadOnlyCollection<string>? _enabledApps;
+    private bool _loading;
+    public bool ExitRequested { get; private set; }
 
     public SettingsWindow(UtilityConfigService configService, UtilityConfig config, RetroThemeService themeService, string projectRoot, JsonDocument? health, IReadOnlyCollection<string>? enabledApps = null)
     {
@@ -23,6 +25,8 @@ public partial class SettingsWindow : Window
         _projectRoot = projectRoot;
         _enabledApps = enabledApps;
         InitializeComponent();
+        SourceInitialized += (_, _) => DesktopPinService.ApplyDwmRetroFrame(this);
+        _loading = true;
 
         ThemeCombo.ItemsSource = _themeService.LoadAvailableThemes();
         ThemeCombo.SelectedValue = _config.ThemeName;
@@ -53,9 +57,9 @@ public partial class SettingsWindow : Window
             if (r.TryGetProperty("kompress", out var c) && c.TryGetProperty("engines", out var ce))
                 foreach (var e in ce.EnumerateArray())
                     EnginesList.Items.Add($"[Kompress] {(e.GetProperty("available").GetBoolean() ? "OK " : "OFF")} {e.GetProperty("name").GetString()} — {e.GetProperty("detail").GetString()}");
-            if (r.TryGetProperty("edit", out var ed) && ed.TryGetProperty("engines", out var ee))
+            if (r.TryGetProperty("edid", out var ed) && ed.TryGetProperty("engines", out var ee))
                 foreach (var e in ee.EnumerateArray())
-                    EnginesList.Items.Add($"[Edit]     {(e.GetProperty("available").GetBoolean() ? "OK " : "OFF")} {e.GetProperty("name").GetString()} — {e.GetProperty("detail").GetString()}");
+                    EnginesList.Items.Add($"[Edid]     {(e.GetProperty("available").GetBoolean() ? "OK " : "OFF")} {e.GetProperty("name").GetString()} — {e.GetProperty("detail").GetString()}");
             if (r.TryGetProperty("extrak", out var ex))
             {
                 if (ex.TryGetProperty("engines", out var xe))
@@ -69,6 +73,7 @@ public partial class SettingsWindow : Window
                 foreach (var e in qe.EnumerateArray())
                     EnginesList.Items.Add($"[Kyuer]     {(e.GetProperty("available").GetBoolean() ? "OK " : "OFF")} {e.GetProperty("name").GetString()} — {e.GetProperty("detail").GetString()}");
         }
+        _loading = false;
     }
 
     private void SyncCookies()
@@ -81,9 +86,22 @@ public partial class SettingsWindow : Window
 
     private void Theme_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (_config is null || _themeService is null || ThemeCombo is null) return;
+        if (_loading || _config is null || _themeService is null || ThemeCombo is null) return;
         if (ThemeCombo.SelectedValue is string n && !string.IsNullOrWhiteSpace(n))
         { _config.ThemeName = n; _themeService.ApplyTheme(n); }
+    }
+
+    private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed) DragMove();
+    }
+
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Exit_Click(object sender, RoutedEventArgs e)
+    {
+        ExitRequested = true;
+        Close();
     }
 
     private void CookiesMode_Changed(object sender, SelectionChangedEventArgs e) => SyncCookies();

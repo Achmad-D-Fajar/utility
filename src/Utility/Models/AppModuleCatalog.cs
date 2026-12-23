@@ -23,7 +23,7 @@ public static class AppModuleCatalog
         new("grappost", "Grappost", "Multi-platform post & media downloader",               "pack://application:,,,/Assets/grappost.ico"),
         new("bgdel",    "BgDel",    "Offline AI background remover",                        "pack://application:,,,/Assets/bgdel.ico"),
         new("kompress", "Kompress", "Universal offline compressor",                         "pack://application:,,,/Assets/kompress.ico"),
-        new("edit",     "Edit",     "Offline video, audio, image & PDF editor",             "pack://application:,,,/Assets/edit.ico"),
+        new("edid",     "Edid",     "Offline video, audio, image & PDF editor",             "pack://application:,,,/Assets/edid.ico"),
         new("extrak",   "Extrak",   "Offline OCR, palette, signature, QR & Whisper extractor", "pack://application:,,,/Assets/extrak.ico"),
         new("kyuer",     "Kyuer",     "Offline customizable QR code studio",                    "pack://application:,,,/Assets/kyuer.ico"),
     ];
@@ -36,11 +36,11 @@ public static class AppModuleCatalog
     public static IReadOnlyList<string> PipelineRequiredApps(string pipelineId) => pipelineId switch
     {
         "sticker-webp" => ["bgdel", "kompress"],
-        "pasfoto-red" => ["bgdel", "edit"],
-        "pasfoto-blue" => ["bgdel", "edit"],
+        "pasfoto-red" => ["bgdel", "edid"],
+        "pasfoto-blue" => ["bgdel", "edid"],
         "img-compress-pdf" => ["kompress", "konvert"],
-        "sig-sign-pdf" => ["extrak", "edit"],
-        "vid-silence-10mb" => ["edit", "kompress"],
+        "sig-sign-pdf" => ["extrak", "edid"],
+        "vid-silence-10mb" => ["edid", "kompress"],
         "logo-to-qr" => ["bgdel", "kyuer"],
         _ => []
     };

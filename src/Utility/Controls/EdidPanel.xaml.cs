@@ -11,7 +11,7 @@ using Utility.Services;
 
 namespace Utility.Controls;
 
-public partial class EditPanel : System.Windows.Controls.UserControl
+public partial class EdidPanel : System.Windows.Controls.UserControl
 {
     private readonly UtilityConfigService _configService;
     private readonly UtilityConfig _config;
@@ -45,7 +45,7 @@ public partial class EditPanel : System.Windows.Controls.UserControl
     public string CurrentFileCategory => _category;
     public string CurrentFilePath => _currentPath;
 
-    public EditPanel(UtilityConfigService configService, UtilityConfig config, PythonBridge bridge, Action<string> setStatus)
+    public EdidPanel(UtilityConfigService configService, UtilityConfig config, PythonBridge bridge, Action<string> setStatus)
     {
         _configService = configService;
         _config = config;
@@ -62,10 +62,10 @@ public partial class EditPanel : System.Windows.Controls.UserControl
     public void SyncOutputDirLabel()
     {
         if (OutputDirLabel is null || _config is null) return;
-        if (_config.EditSaveBesideSource || string.IsNullOrWhiteSpace(_config.EditCustomOutputDir))
+        if (_config.EdidSaveBesideSource || string.IsNullOrWhiteSpace(_config.EdidCustomOutputDir))
             OutputDirLabel.Text = "Beside source";
         else
-            OutputDirLabel.Text = Path.GetFileName(_config.EditCustomOutputDir.TrimEnd('\\', '/'));
+            OutputDirLabel.Text = Path.GetFileName(_config.EdidCustomOutputDir.TrimEnd('\\', '/'));
     }
 
     public void ApplyPreset(string? op)
@@ -195,7 +195,7 @@ public partial class EditPanel : System.Windows.Controls.UserControl
 
         try
         {
-            var doc = await _bridge.RunSingleAsync(["--cmd", "edit-probe", "--src", path]);
+            var doc = await _bridge.RunSingleAsync(["--cmd", "edid-probe", "--src", path]);
             if (doc is null) return;
             using (doc)
             {
@@ -230,7 +230,7 @@ public partial class EditPanel : System.Windows.Controls.UserControl
                 ApplyBtn.IsEnabled = _category is "video" or "audio" or "image" or "pdf";
                 ApplyBtn.Visibility = _category == "text" ? Visibility.Collapsed : Visibility.Visible;
                 NoFileControlsHint.Visibility = Visibility.Collapsed;
-                _setStatus($"Edit: loaded {name} ({_category})");
+                _setStatus($"Edid: loaded {name} ({_category})");
             }
         }
         catch (Exception ex) { ShowError(ex.Message); }
@@ -354,7 +354,7 @@ public partial class EditPanel : System.Windows.Controls.UserControl
         var tmp = Path.Combine(_configService.AppDataDir, "edit_pdf_preview.png");
         try
         {
-            var doc = await _bridge.RunSingleAsync(["--cmd", "edit-pdf-preview", "--src", _currentPath, "--out-path", tmp, "--options", JsonSerializer.Serialize(new { page = _pdfPage, dpi = 110 })]);
+            var doc = await _bridge.RunSingleAsync(["--cmd", "edid-pdf-preview", "--src", _currentPath, "--out-path", tmp, "--options", JsonSerializer.Serialize(new { page = _pdfPage, dpi = 110 })]);
             if (doc is null) return;
             using (doc)
             {
@@ -697,7 +697,7 @@ public partial class EditPanel : System.Windows.Controls.UserControl
         try
         {
             await _bridge.StreamAsync(
-                ["--cmd", "edit-run", "--src", _currentPath, "--out-dir", outDir, "--options", optsJson],
+                ["--cmd", "edid-run", "--src", _currentPath, "--out-dir", outDir, "--options", optsJson],
                 doc =>
                 {
                     using (doc)
@@ -724,8 +724,8 @@ public partial class EditPanel : System.Windows.Controls.UserControl
                                 ChainEditBtn.IsEnabled = File.Exists(_lastOutputPath);
                                 OpenOutBtn.IsEnabled = File.Exists(_lastOutputPath);
                                 RevealOutBtn.IsEnabled = File.Exists(_lastOutputPath);
-                                _setStatus($"Edit: {note} → {Path.GetFileName(_lastOutputPath)}");
-                                FileProcessed?.Invoke(_lastOutputPath, "Edit");
+                                _setStatus($"Edid: {note} → {Path.GetFileName(_lastOutputPath)}");
+                                FileProcessed?.Invoke(_lastOutputPath, "Edid");
                                 if (_category == "image" && File.Exists(_lastOutputPath))
                                 {
                                     ImgViewEdited.IsChecked = true;
@@ -734,7 +734,7 @@ public partial class EditPanel : System.Windows.Controls.UserControl
                             }
                             else if (ev == "error")
                             {
-                                ShowError(r.GetProperty("error").GetString() ?? "Edit failed.");
+                                ShowError(r.GetProperty("error").GetString() ?? "Edid failed.");
                             }
                         });
                     }
@@ -763,7 +763,7 @@ public partial class EditPanel : System.Windows.Controls.UserControl
         var media = !string.IsNullOrEmpty(_slateMediaPath) ? _slateMediaPath : _currentPath;
         var outDir = !string.IsNullOrEmpty(media) && File.Exists(media)
             ? ResolveOutDir(media)
-            : (!string.IsNullOrWhiteSpace(_config.EditCustomOutputDir) ? _config.EditCustomOutputDir : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
+            : (!string.IsNullOrWhiteSpace(_config.EdidCustomOutputDir) ? _config.EdidCustomOutputDir : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
 
         var optsJson = JsonSerializer.Serialize(new
         {
@@ -784,7 +784,7 @@ public partial class EditPanel : System.Windows.Controls.UserControl
 
         try
         {
-            await _bridge.StreamAsync(["--cmd", "edit-slate", "--out-dir", outDir, "--options", optsJson], doc =>
+            await _bridge.StreamAsync(["--cmd", "edid-slate", "--out-dir", outDir, "--options", optsJson], doc =>
             {
                 using (doc)
                 {
@@ -806,8 +806,8 @@ public partial class EditPanel : System.Windows.Controls.UserControl
                             ResultText.Text = $"Saved {Path.GetFileName(_lastOutputPath)} ({FormatBytes(sz)}) · {note}";
                             ResultBox.Visibility = Visibility.Visible;
                             ChainEditBtn.IsEnabled = OpenOutBtn.IsEnabled = RevealOutBtn.IsEnabled = File.Exists(_lastOutputPath);
-                            _setStatus($"Edit Slate: {note} → {Path.GetFileName(_lastOutputPath)}");
-                            FileProcessed?.Invoke(_lastOutputPath, "Edit");
+                            _setStatus($"Edid Slate: {note} → {Path.GetFileName(_lastOutputPath)}");
+                            FileProcessed?.Invoke(_lastOutputPath, "Edid");
                         }
                         else if (ev == "error") ShowError(r.GetProperty("error").GetString() ?? "Slate export failed.");
                     });
@@ -944,10 +944,10 @@ public partial class EditPanel : System.Windows.Controls.UserControl
 
     private string ResolveOutDir(string srcPath)
     {
-        if (!_config.EditSaveBesideSource && !string.IsNullOrWhiteSpace(_config.EditCustomOutputDir))
+        if (!_config.EdidSaveBesideSource && !string.IsNullOrWhiteSpace(_config.EdidCustomOutputDir))
         {
-            Directory.CreateDirectory(_config.EditCustomOutputDir);
-            return _config.EditCustomOutputDir;
+            Directory.CreateDirectory(_config.EdidCustomOutputDir);
+            return _config.EdidCustomOutputDir;
         }
         return Path.GetDirectoryName(srcPath) ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
     }
@@ -1334,8 +1334,8 @@ public partial class EditPanel : System.Windows.Controls.UserControl
     {
         using var dlg = new System.Windows.Forms.FolderBrowserDialog { Description = "Select Edit output folder (Cancel to save beside source)" };
         if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.SelectedPath))
-        { _config.EditSaveBesideSource = false; _config.EditCustomOutputDir = dlg.SelectedPath; }
-        else _config.EditSaveBesideSource = true;
+        { _config.EdidSaveBesideSource = false; _config.EdidCustomOutputDir = dlg.SelectedPath; }
+        else _config.EdidSaveBesideSource = true;
         _configService.Save(_config);
         SyncOutputDirLabel();
     }
@@ -1399,7 +1399,7 @@ public partial class EditPanel : System.Windows.Controls.UserControl
         ResultText.Text = $"Saved {Path.GetFileName(_currentPath)}";
         ResultBox.Visibility = Visibility.Visible;
         OpenOutBtn.IsEnabled = RevealOutBtn.IsEnabled = true;
-        FileProcessed?.Invoke(_currentPath, "Edit");
+        FileProcessed?.Invoke(_currentPath, "Edid");
     }
 
     private void TxtSaveAs_Click(object sender, RoutedEventArgs e)
@@ -1411,6 +1411,6 @@ public partial class EditPanel : System.Windows.Controls.UserControl
         ResultText.Text = $"Saved {Path.GetFileName(dlg.FileName)}";
         ResultBox.Visibility = Visibility.Visible;
         OpenOutBtn.IsEnabled = RevealOutBtn.IsEnabled = true;
-        FileProcessed?.Invoke(dlg.FileName, "Edit");
+        FileProcessed?.Invoke(dlg.FileName, "Edid");
     }
 }

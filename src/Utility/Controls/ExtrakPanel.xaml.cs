@@ -52,10 +52,10 @@ public partial class ExtrakPanel : System.Windows.Controls.UserControl
 
     private BitmapSource? _colorBitmap;
     private CancellationTokenSource? _activeCts;
-    private string _returnEditTarget = "";
+    private string _returnEdidTarget = "";
 
     public event Action<string, string>? FileProcessed;
-    public event Action<string, string>? StampInEditRequested;
+    public event Action<string, string>? StampInEdidRequested;
     public event Action<string>? SendQrToKyuerRequested;
 
     public ExtrakPanel(UtilityConfigService configService, UtilityConfig config, PythonBridge bridge, Action<string> setStatus)
@@ -91,16 +91,16 @@ public partial class ExtrakPanel : System.Windows.Controls.UserControl
         _activeCts?.Cancel();
     }
 
-    public void BeginExtractForEdit(string targetDesc)
+    public void BeginExtractForEdid(string targetDesc)
     {
-        _returnEditTarget = targetDesc;
+        _returnEdidTarget = targetDesc;
         ChipSignature.IsChecked = true;
         if (SigReturnBanner is not null && SigReturnBannerText is not null && SigReturnUseBtn is not null)
         {
             SigReturnBanner.Visibility = Visibility.Visible;
             SigReturnBannerText.Text = string.IsNullOrWhiteSpace(targetDesc)
-                ? "Extracting signature for Edit — load a photo/scan/PDF and click Extract Signature."
-                : $"Extracting signature for Edit ({targetDesc}) — load a photo/scan/PDF and click Extract Signature.";
+                ? "Extracting signature for Edid — load a photo/scan/PDF and click Extract Signature."
+                : $"Extracting signature for Edid ({targetDesc}) — load a photo/scan/PDF and click Extract Signature.";
             SigReturnUseBtn.IsEnabled = !string.IsNullOrEmpty(_lastSigOutput) && File.Exists(_lastSigOutput);
         }
     }
@@ -236,7 +236,7 @@ public partial class ExtrakPanel : System.Windows.Controls.UserControl
     {
         try
         {
-            var probe = await _bridge.RunSingleAsync(["--cmd", "edit-probe", "--src", _currentPath]);
+            var probe = await _bridge.RunSingleAsync(["--cmd", "edid-probe", "--src", _currentPath]);
             if (probe is not null)
             {
                 using (probe)
@@ -253,7 +253,7 @@ public partial class ExtrakPanel : System.Windows.Controls.UserControl
             Directory.CreateDirectory(dir);
             var outPng = Path.Combine(dir, "extrak_pdf_page.png");
             var opts = JsonSerializer.Serialize(new { page = _pdfPage, dpi = 150 });
-            var prev = await _bridge.RunSingleAsync(["--cmd", "edit-pdf-preview", "--src", _currentPath, "--out-path", outPng, "--options", opts]);
+            var prev = await _bridge.RunSingleAsync(["--cmd", "edid-pdf-preview", "--src", _currentPath, "--out-path", outPng, "--options", opts]);
             if (prev is not null) prev.Dispose();
             if (File.Exists(outPng))
             {
@@ -648,9 +648,9 @@ public partial class ExtrakPanel : System.Windows.Controls.UserControl
                     SigOutPlaceholder.Visibility = Visibility.Collapsed;
                     SigCopyBtn.IsEnabled = SigOpenBtn.IsEnabled = SigFolderBtn.IsEnabled = true;
                     SigStampPdfBtn.IsEnabled = SigStampImgBtn.IsEnabled = SigSaveLibBtn.IsEnabled = true;
-                    if (!string.IsNullOrEmpty(_returnEditTarget)) SigReturnUseBtn.IsEnabled = true;
+                    if (!string.IsNullOrEmpty(_returnEdidTarget)) SigReturnUseBtn.IsEnabled = true;
                     FileProcessed?.Invoke(_lastSigOutput, "Extrak");
-                    _setStatus($"Signature saved: {Path.GetFileName(_lastSigOutput)} ({r.GetProperty("width").GetInt32()}×{r.GetProperty("height").GetInt32()}) — ready to stamp in Edit.");
+                    _setStatus($"Signature saved: {Path.GetFileName(_lastSigOutput)} ({r.GetProperty("width").GetInt32()}×{r.GetProperty("height").GetInt32()}) — ready to stamp in Edid.");
                 }
             }
         }
@@ -685,8 +685,8 @@ public partial class ExtrakPanel : System.Windows.Controls.UserControl
         if (!File.Exists(_lastSigOutput)) return;
         SaveSigCopySilently();
         SigReturnBanner.Visibility = Visibility.Collapsed;
-        _returnEditTarget = "";
-        StampInEditRequested?.Invoke(_lastSigOutput, "pdf");
+        _returnEdidTarget = "";
+        StampInEdidRequested?.Invoke(_lastSigOutput, "pdf");
     }
 
     private void StampSigOnImage_Click(object sender, RoutedEventArgs e)
@@ -694,23 +694,23 @@ public partial class ExtrakPanel : System.Windows.Controls.UserControl
         if (!File.Exists(_lastSigOutput)) return;
         SaveSigCopySilently();
         SigReturnBanner.Visibility = Visibility.Collapsed;
-        _returnEditTarget = "";
-        StampInEditRequested?.Invoke(_lastSigOutput, "image");
+        _returnEdidTarget = "";
+        StampInEdidRequested?.Invoke(_lastSigOutput, "image");
     }
 
-    private void UseSigInEditReturn_Click(object sender, RoutedEventArgs e)
+    private void UseSigInEdidReturn_Click(object sender, RoutedEventArgs e)
     {
         if (!File.Exists(_lastSigOutput)) return;
         SaveSigCopySilently();
         SigReturnBanner.Visibility = Visibility.Collapsed;
-        _returnEditTarget = "";
-        StampInEditRequested?.Invoke(_lastSigOutput, "return");
+        _returnEdidTarget = "";
+        StampInEdidRequested?.Invoke(_lastSigOutput, "return");
     }
 
-    private void CancelReturnToEdit_Click(object sender, RoutedEventArgs e)
+    private void CancelReturnToEdid_Click(object sender, RoutedEventArgs e)
     {
         SigReturnBanner.Visibility = Visibility.Collapsed;
-        _returnEditTarget = "";
+        _returnEdidTarget = "";
     }
 
     private void SaveSigCopySilently()

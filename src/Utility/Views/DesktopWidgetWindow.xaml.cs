@@ -29,6 +29,7 @@ public partial class DesktopWidgetWindow : Window
     public event Action<string, string[]?>? PipelineRequested;
     public event Action? QuickLauncherRequested;
     public event Action? SettingsRequested;
+    public event Action? ExitRequested;
 
     public DesktopWidgetWindow(UtilityConfigService configService, UtilityConfig config, HashSet<string>? enabledApps = null)
     {
@@ -399,7 +400,7 @@ public partial class DesktopWidgetWindow : Window
             ("grappost", "Grappost", WidgetFeatureCatalog.GrappostIcon),
             ("bgdel",    "BgDel",    WidgetFeatureCatalog.BgDelIcon),
             ("kompress", "Kompress", WidgetFeatureCatalog.KompressIcon),
-            ("edit",     "Edit",     WidgetFeatureCatalog.EditIcon),
+            ("edid",     "Edid",     WidgetFeatureCatalog.EdidIcon),
             ("extrak",   "Extrak",   WidgetFeatureCatalog.ExtrakIcon),
             ("kyuer",     "Kyuer",     WidgetFeatureCatalog.KyuerIcon)
         };
@@ -684,10 +685,16 @@ public partial class DesktopWidgetWindow : Window
 
     private void UpdateLockVisual()
     {
-        var key = _config.WidgetLockPosition ? "IconLockGeo" : "IconUnlockGeo";
+        var locked = _config.WidgetLockPosition;
+        var key = locked ? "IconLockGeo" : "IconUnlockGeo";
         if (System.Windows.Application.Current?.TryFindResource(key) is Geometry geo)
             LockIconPath.Data = geo;
-        ResizeMode = _config.WidgetLockPosition ? ResizeMode.NoResize : ResizeMode.CanResizeWithGrip;
+        LockToggle.ToolTip = locked ? "Unlock position and size" : "Lock position and size";
+        ResizeMode = locked ? ResizeMode.NoResize : ResizeMode.CanResizeWithGrip;
+        if (System.Windows.Shell.WindowChrome.GetWindowChrome(this) is { } chrome)
+            chrome.ResizeBorderThickness = locked ? new Thickness(0) : new Thickness(5);
+        if (TitleBarBorder is not null)
+            TitleBarBorder.Cursor = locked ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.SizeAll;
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -703,6 +710,7 @@ public partial class DesktopWidgetWindow : Window
     private void LockToggle_Click(object sender, RoutedEventArgs e) { _config.WidgetLockPosition = LockToggle.IsChecked == true; UpdateLockVisual(); _configService.Save(_config); }
     private void Settings_Click(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke();
     private void Hide_Click(object sender, RoutedEventArgs e) => Hide();
+    private void Exit_Click(object sender, RoutedEventArgs e) => ExitRequested?.Invoke();
     private void OpenMain_Click(object sender, RoutedEventArgs e) => FeatureRequested?.Invoke(_config.LastTab, null);
     private void ClearDrop_Click(object sender, RoutedEventArgs e) => ClearDrop();
     private void PasteClipboard_Click(object sender, RoutedEventArgs e) => HandlePaste();

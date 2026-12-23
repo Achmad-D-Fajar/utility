@@ -77,11 +77,11 @@ public static class PipelineCatalog
     public static readonly IReadOnlyList<PipelineDef> All =
     [
         new() { Id = "sticker-webp", Title = "Cutout → Sticker WebP", Subtitle = "BgDel (outline+shadow) → Kompress WebP", IconUri = WidgetFeatureCatalog.BgDelIcon },
-        new() { Id = "pasfoto-red", Title = "Cutout → Pas Foto 3×4 Red", Subtitle = "BgDel → Edit Slate 354×472 #DB1514 JPG", IconUri = WidgetFeatureCatalog.EditIcon },
-        new() { Id = "pasfoto-blue", Title = "Cutout → Pas Foto 3×4 Blue", Subtitle = "BgDel → Edit Slate 354×472 #0B4FA8 JPG", IconUri = WidgetFeatureCatalog.EditIcon },
+        new() { Id = "pasfoto-red", Title = "Cutout → Pas Foto 3×4 Red", Subtitle = "BgDel → Edid Slate 354×472 #DB1514 JPG", IconUri = WidgetFeatureCatalog.EdidIcon },
+        new() { Id = "pasfoto-blue", Title = "Cutout → Pas Foto 3×4 Blue", Subtitle = "BgDel → Edid Slate 354×472 #0B4FA8 JPG", IconUri = WidgetFeatureCatalog.EdidIcon },
         new() { Id = "img-compress-pdf", Title = "Images → Compress → 1 PDF", Subtitle = "Kompress each image → Konvert Merge PDF", IconUri = WidgetFeatureCatalog.KonvertIcon },
-        new() { Id = "sig-sign-pdf", Title = "Extract Signature → Sign PDF", Subtitle = "Extrak PNG signature → Edit PDF stamp", IconUri = WidgetFeatureCatalog.ExtrakIcon },
-        new() { Id = "vid-silence-10mb", Title = "Video → Cut Silence → 10 MB", Subtitle = "Edit Remove Silence → Kompress 10 MB", IconUri = WidgetFeatureCatalog.KompressIcon },
+        new() { Id = "sig-sign-pdf", Title = "Extract Signature → Sign PDF", Subtitle = "Extrak PNG signature → Edid PDF stamp", IconUri = WidgetFeatureCatalog.ExtrakIcon },
+        new() { Id = "vid-silence-10mb", Title = "Video → Cut Silence → 10 MB", Subtitle = "Edid Remove Silence → Kompress 10 MB", IconUri = WidgetFeatureCatalog.KompressIcon },
         new() { Id = "logo-to-qr", Title = "Logo Cutout → Branded QR", Subtitle = "BgDel cutout → Kyuer center logo", IconUri = WidgetFeatureCatalog.KyuerIcon }
     ];
 }
@@ -92,7 +92,7 @@ public static class WidgetFeatureCatalog
     public const string GrappostIcon = "pack://application:,,,/Assets/grappost.ico";
     public const string BgDelIcon = "pack://application:,,,/Assets/bgdel.ico";
     public const string KompressIcon = "pack://application:,,,/Assets/kompress.ico";
-    public const string EditIcon = "pack://application:,,,/Assets/edit.ico";
+    public const string EdidIcon = "pack://application:,,,/Assets/edid.ico";
     public const string ExtrakIcon = "pack://application:,,,/Assets/extrak.ico";
     public const string KyuerIcon = "pack://application:,,,/Assets/kyuer.ico";
 
@@ -127,15 +127,15 @@ public static class WidgetFeatureCatalog
         new() { Id = "kompress:docs", Title = "Compress PDF & Office", Group = "Kompress", Tab = "kompress", Arg = "docs", IconUri = KompressIcon, Subtitle = "Shrink PDF, DOCX, PPTX" },
         new() { Id = "kompress:pack", Title = "Pack Files to ZIP / XZ", Group = "Kompress", Tab = "kompress", Arg = "pack", IconUri = KompressIcon, Subtitle = "DEFLATE-9 / LZMA-9" },
 
-        // Edit
-        new() { Id = "edit:trim", Title = "Trim / Snip Media", Group = "Edit", Tab = "edit", Arg = "trim", IconUri = EditIcon, Subtitle = "Cut start/end of video or audio" },
-        new() { Id = "edit:chop", Title = "Split & Chop Sections", Group = "Edit", Tab = "edit", Arg = "chop", IconUri = EditIcon, Subtitle = "Remove middle parts or split" },
-        new() { Id = "edit:speed", Title = "Speed Up / Slow Down", Group = "Edit", Tab = "edit", Arg = "speed", IconUri = EditIcon, Subtitle = "0.25x to 4x video & audio" },
-        new() { Id = "edit:reframe", Title = "Reframe & Add Media", Group = "Edit", Tab = "edit", Arg = "reframe", IconUri = EditIcon, Subtitle = "9:16/1:1, overlay, join, audio" },
-        new() { Id = "edit:volume", Title = "Volume & Audio Boost", Group = "Edit", Tab = "edit", Arg = "volume", IconUri = EditIcon, Subtitle = "0–400%, mute, normalize, fade" },
-        new() { Id = "edit:stamp_sig", Title = "Sign / Stamp PDF", Group = "Edit", Tab = "edit", Arg = "stamp_sig", IconUri = EditIcon, Subtitle = "Stamp signature from Extrak" },
-        new() { Id = "edit:slate", Title = "Custom Slate / Pas Foto", Group = "Edit", Tab = "edit", Arg = "slate", IconUri = EditIcon, Subtitle = "Color & size canvas (PNG/MP4)" },
-        new() { Id = "edit:auto", Title = "Edit Image / PDF / Text", Group = "Edit", Tab = "edit", Arg = "auto", IconUri = EditIcon, Subtitle = "Crop, censor, lock, inline text" },
+        // Edid
+        new() { Id = "edid:trim", Title = "Trim / Snip Media", Group = "Edid", Tab = "edid", Arg = "trim", IconUri = EdidIcon, Subtitle = "Cut start/end of video or audio" },
+        new() { Id = "edid:chop", Title = "Split & Chop Sections", Group = "Edid", Tab = "edid", Arg = "chop", IconUri = EdidIcon, Subtitle = "Remove middle parts or split" },
+        new() { Id = "edid:speed", Title = "Speed Up / Slow Down", Group = "Edid", Tab = "edid", Arg = "speed", IconUri = EdidIcon, Subtitle = "0.25x to 4x video & audio" },
+        new() { Id = "edid:reframe", Title = "Reframe & Add Media", Group = "Edid", Tab = "edid", Arg = "reframe", IconUri = EdidIcon, Subtitle = "9:16/1:1, overlay, join, audio" },
+        new() { Id = "edid:volume", Title = "Volume & Audio Boost", Group = "Edid", Tab = "edid", Arg = "volume", IconUri = EdidIcon, Subtitle = "0–400%, mute, normalize, fade" },
+        new() { Id = "edid:stamp_sig", Title = "Sign / Stamp PDF", Group = "Edid", Tab = "edid", Arg = "stamp_sig", IconUri = EdidIcon, Subtitle = "Stamp signature from Extrak" },
+        new() { Id = "edid:slate", Title = "Custom Slate / Pas Foto", Group = "Edid", Tab = "edid", Arg = "slate", IconUri = EdidIcon, Subtitle = "Color & size canvas (PNG/MP4)" },
+        new() { Id = "edid:auto", Title = "Edit Image / PDF / Text", Group = "Edid", Tab = "edid", Arg = "auto", IconUri = EdidIcon, Subtitle = "Crop, censor, lock, inline text" },
 
         // Extrak
         new() { Id = "extrak:snip-ocr", Title = "Snip Screen → OCR Text", Group = "Extrak", Tab = "extrak", Arg = "snip-ocr", IconUri = ExtrakIcon, Subtitle = "Capture any area as text" },
@@ -334,10 +334,10 @@ public static class DropAnythingAnalyzer
                 Suggestions =
                 [
                     new() { Title = "Compress Image", ToolLabel = "Kompress", Tab = "kompress", Arg = "balanced", IconUri = WidgetFeatureCatalog.KompressIcon, IsPrimary = true },
-                    new() { Title = "Crop / Edit Image", ToolLabel = "Edit", Tab = "edit", Arg = "crop", IconUri = WidgetFeatureCatalog.EditIcon },
+                    new() { Title = "Crop / Edit Image", ToolLabel = "Edid", Tab = "edid", Arg = "crop", IconUri = WidgetFeatureCatalog.EdidIcon },
                     new() { Title = "Remove Background", ToolLabel = "BgDel", Tab = "bgdel", Arg = "transparent", IconUri = WidgetFeatureCatalog.BgDelIcon },
                     new() { Title = "Sticker Outline / Shadow", ToolLabel = "BgDel", Tab = "bgdel", Arg = "sticker", IconUri = WidgetFeatureCatalog.BgDelIcon },
-                    new() { Title = "Place on Slate / Pas Foto", ToolLabel = "Edit", Tab = "edit", Arg = "slate", IconUri = WidgetFeatureCatalog.EditIcon },
+                    new() { Title = "Place on Slate / Pas Foto", ToolLabel = "Edid", Tab = "edid", Arg = "slate", IconUri = WidgetFeatureCatalog.EdidIcon },
                     new() { Title = "Convert Format", ToolLabel = "Konvert", Tab = "konvert", Arg = "img-img", IconUri = WidgetFeatureCatalog.KonvertIcon },
                     new() { Title = "Extract Text / Palette / QR", ToolLabel = "Extrak", Tab = "extrak", Arg = "ocr", IconUri = WidgetFeatureCatalog.ExtrakIcon },
                     new() { Title = "Extract Signature (PNG)", ToolLabel = "Extrak", Tab = "extrak", Arg = "signature", IconUri = WidgetFeatureCatalog.ExtrakIcon },
@@ -357,8 +357,8 @@ public static class DropAnythingAnalyzer
                 Files = files,
                 Suggestions =
                 [
-                    new() { Title = "Trim / Edit Video", ToolLabel = "Edit", Tab = "edit", Arg = "trim", IconUri = WidgetFeatureCatalog.EditIcon, IsPrimary = true },
-                    new() { Title = "Speed / Reframe / Overlay", ToolLabel = "Edit", Tab = "edit", Arg = "reframe", IconUri = WidgetFeatureCatalog.EditIcon },
+                    new() { Title = "Trim / Edit Video", ToolLabel = "Edid", Tab = "edid", Arg = "trim", IconUri = WidgetFeatureCatalog.EdidIcon, IsPrimary = true },
+                    new() { Title = "Speed / Reframe / Overlay", ToolLabel = "Edid", Tab = "edid", Arg = "reframe", IconUri = WidgetFeatureCatalog.EdidIcon },
                     new() { Title = "Compress Video", ToolLabel = "Kompress", Tab = "kompress", Arg = "media", IconUri = WidgetFeatureCatalog.KompressIcon },
                     new() { Title = "Transcribe Video → Text", ToolLabel = "Extrak", Tab = "extrak", Arg = "transcribe", IconUri = WidgetFeatureCatalog.ExtrakIcon },
                     new() { Title = "Extract Audio (MP3)", ToolLabel = "Konvert", Tab = "konvert", Arg = "vid-aud", IconUri = WidgetFeatureCatalog.KonvertIcon },
@@ -377,7 +377,7 @@ public static class DropAnythingAnalyzer
                 Files = files,
                 Suggestions =
                 [
-                    new() { Title = "Trim / Volume / Speed", ToolLabel = "Edit", Tab = "edit", Arg = "volume", IconUri = WidgetFeatureCatalog.EditIcon, IsPrimary = true },
+                    new() { Title = "Trim / Volume / Speed", ToolLabel = "Edid", Tab = "edid", Arg = "volume", IconUri = WidgetFeatureCatalog.EdidIcon, IsPrimary = true },
                     new() { Title = "Compress Audio", ToolLabel = "Kompress", Tab = "kompress", Arg = "media", IconUri = WidgetFeatureCatalog.KompressIcon },
                     new() { Title = "Transcribe Audio → Text", ToolLabel = "Extrak", Tab = "extrak", Arg = "transcribe", IconUri = WidgetFeatureCatalog.ExtrakIcon },
                     new() { Title = "Convert Audio", ToolLabel = "Konvert", Tab = "konvert", Arg = "aud-aud", IconUri = WidgetFeatureCatalog.KonvertIcon }
@@ -395,7 +395,7 @@ public static class DropAnythingAnalyzer
                 Files = files,
                 Suggestions =
                 [
-                    new() { Title = "Split / Edit PDF", ToolLabel = "Edit", Tab = "edit", Arg = "extract", IconUri = WidgetFeatureCatalog.EditIcon, IsPrimary = true },
+                    new() { Title = "Split / Edit PDF", ToolLabel = "Edid", Tab = "edid", Arg = "extract", IconUri = WidgetFeatureCatalog.EdidIcon, IsPrimary = true },
                     new() { Title = "Compress PDF", ToolLabel = "Kompress", Tab = "kompress", Arg = "docs", IconUri = WidgetFeatureCatalog.KompressIcon },
                     new() { Title = "Extract Images / Tables / Text", ToolLabel = "Extrak", Tab = "extrak", Arg = "assets", IconUri = WidgetFeatureCatalog.ExtrakIcon },
                     new() { Title = "PDF → Word / Image", ToolLabel = "Konvert", Tab = "konvert", Arg = "doc-pdf", IconUri = WidgetFeatureCatalog.KonvertIcon }
@@ -441,7 +441,7 @@ public static class DropAnythingAnalyzer
         {
             var dataSuggestions = new List<DropActionSuggestion>
             {
-                new() { Title = "Edit Text / Format", ToolLabel = "Edit", Tab = "edit", Arg = "auto", IconUri = WidgetFeatureCatalog.EditIcon, IsPrimary = true },
+                new() { Title = "Edit Text / Format", ToolLabel = "Edid", Tab = "edid", Arg = "auto", IconUri = WidgetFeatureCatalog.EdidIcon, IsPrimary = true },
                 new() { Title = "Minify / Compress", ToolLabel = "Kompress", Tab = "kompress", Arg = "balanced", IconUri = WidgetFeatureCatalog.KompressIcon },
                 new() { Title = "Convert Format", ToolLabel = "Konvert", Tab = "konvert", Arg = "data-arc", IconUri = WidgetFeatureCatalog.KonvertIcon }
             };

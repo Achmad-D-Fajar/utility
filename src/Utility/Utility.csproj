@@ -19,7 +19,7 @@
     <Resource Include="Assets\grappost.ico" />
     <Resource Include="Assets\bgdel.ico" />
     <Resource Include="Assets\kompress.ico" />
-    <Resource Include="Assets\edit.ico" />
+    <Resource Include="Assets\edid.ico" />
     <Resource Include="Assets\extrak.ico" />
     <Resource Include="Assets\kyuer.ico" />
   </ItemGroup>

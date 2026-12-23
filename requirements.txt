@@ -2,6 +2,6 @@
 -r requirements/grappost.txt
 -r requirements/bgdel.txt
 -r requirements/kompress.txt
--r requirements/edit.txt
+-r requirements/edid.txt
 -r requirements/extrak.txt
 -r requirements/kyuer.txt
