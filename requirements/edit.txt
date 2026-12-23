@@ -1,0 +1,4 @@
+pillow
+pillow-heif
+pymupdf
+imageio-ffmpeg

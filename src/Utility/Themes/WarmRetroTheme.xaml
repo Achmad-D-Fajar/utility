@@ -1,0 +1,509 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Theme token block (live-overwritten by RetroThemeService from active JSON theme) -->
+    <SolidColorBrush x:Key="ChromeBrush" Color="#EFE6D5" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FAF5EB" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F4ECDC" />
+    <SolidColorBrush x:Key="RuleBrush" Color="#DDD0BA" />
+    <Color x:Key="TitleBarStartColor">#6E352C</Color>
+    <Color x:Key="TitleBarEndColor">#9C523B</Color>
+    <SolidColorBrush x:Key="TitleBarTextBrush" Color="#FFF8EE" />
+    <SolidColorBrush x:Key="InkPrimaryBrush" Color="#2B2118" />
+    <SolidColorBrush x:Key="InkMutedBrush" Color="#6E5E4F" />
+    <SolidColorBrush x:Key="BevelLightBrush" Color="#FFFDF7" />
+    <SolidColorBrush x:Key="BevelDarkBrush" Color="#8C7A64" />
+    <SolidColorBrush x:Key="BevelOuterDarkBrush" Color="#4A3B2C" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#8B3A2B" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFF8EE" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#E5D4BA" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#F1E6D2" />
+    <SolidColorBrush x:Key="FocusRingBrush" Color="#4A3B2C" />
+    <SolidColorBrush x:Key="WarningSurfaceBrush" Color="#F6E3B4" />
+    <SolidColorBrush x:Key="WarningBorderBrush" Color="#9E7328" />
+    <SolidColorBrush x:Key="OverdueSurfaceBrush" Color="#F8E0DC" />
+    <SolidColorBrush x:Key="OverdueTextBrush" Color="#8F2622" />
+    <SolidColorBrush x:Key="CompletedInkBrush" Color="#8A7C6D" />
+
+    <FontFamily x:Key="UiFontFamily">Segoe UI</FontFamily>
+    <FontFamily x:Key="MonoFontFamily">Consolas</FontFamily>
+
+    <!-- Checkerboard brush for BgDel transparent preview -->
+    <DrawingBrush x:Key="CheckerBrush" TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#CCCCCC" Geometry="M0,0 H16 V16 H0 Z" />
+                <GeometryDrawing Brush="#EEEEEE">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="0,0,8,8" />
+                            <RectangleGeometry Rect="8,8,8,8" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <!-- Vector icons matching Table & Task / Inbox -->
+    <Geometry x:Key="IconSettingsGeo">M8,5.2 A2.8,2.8 0 1,1 7.99,5.2 Z M8,1.5 L8,3.2 M8,12.8 L8,14.5 M1.5,8 L3.2,8 M12.8,8 L14.5,8 M3.4,3.4 L4.6,4.6 M11.4,11.4 L12.6,12.6 M12.6,3.4 L11.4,4.6 M4.6,11.4 L3.4,12.6</Geometry>
+    <Geometry x:Key="IconMinimizeGeo">M3,12 L13,12</Geometry>
+    <Geometry x:Key="IconMaximizeGeo">M3,3 L13,3 L13,13 L3,13 Z M3,5.5 L13,5.5</Geometry>
+    <Geometry x:Key="IconCloseGeo">M4,4 L12,12 M12,4 L4,12</Geometry>
+    <Geometry x:Key="IconPlusGeo">M8,3 L8,13 M3,8 L13,8</Geometry>
+    <Geometry x:Key="IconFolderGeo">M2,4.5 L6.5,4.5 L8,6.5 L14,6.5 L14,13.5 L2,13.5 Z</Geometry>
+    <Geometry x:Key="IconUpGeo">M3.5,10.5 L8,5.5 L12.5,10.5</Geometry>
+    <Geometry x:Key="IconDownGeo">M3.5,5.5 L8,10.5 L12.5,5.5</Geometry>
+    <Geometry x:Key="IconLockGeo">M4.5,7 L4.5,5 A3.5,3.5 0 0,1 11.5,5 L11.5,7 M3,7 L13,7 L13,14 L3,14 Z</Geometry>
+    <Geometry x:Key="IconUnlockGeo">M4.5,7 L4.5,4.8 A3.5,3.5 0 0,1 11.2,3.4 M3,7 L13,7 L13,14 L3,14 Z</Geometry>
+    <Geometry x:Key="IconPinGeo">M4,2 H12 V4 H10 V8 L12,10 V11 H8.5 V15 L8,15.5 L7.5,15 V11 H4 V10 L6,8 V4 H4 Z</Geometry>
+
+    <!-- Classic dotted Win95 focus ring -->
+    <Style x:Key="RetroFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="2" SnapsToDevicePixels="True" Stroke="{DynamicResource FocusRingBrush}" StrokeThickness="1" StrokeDashArray="1 2" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type Window}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ChromeBrush}" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <Style x:Key="RetroButton" TargetType="{x:Type Button}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ChromeBrush}" />
+        <Setter Property="Padding" Value="9,3" />
+        <Setter Property="MinHeight" Value="25" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border SnapsToDevicePixels="True" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="{DynamicResource BevelOuterDarkBrush}">
+                        <Border x:Name="Inner" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource BevelLightBrush}" Background="{TemplateBinding Background}">
+                            <Border x:Name="ShadowEdge" BorderThickness="0,0,1,1" BorderBrush="{DynamicResource BevelDarkBrush}">
+                                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
+                            </Border>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Inner" Property="Background" Value="{DynamicResource HoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Inner" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}" />
+                            <Setter TargetName="ShadowEdge" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+                            <Setter Property="Opacity" Value="0.6" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RetroPrimaryButton" TargetType="{x:Type Button}" BasedOn="{StaticResource RetroButton}">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border SnapsToDevicePixels="True" BorderThickness="1" BorderBrush="{DynamicResource BevelOuterDarkBrush}">
+                        <Border x:Name="Inner" Background="{TemplateBinding Background}" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource BevelLightBrush}">
+                            <Border x:Name="ShadowEdge" BorderThickness="0,0,1,1" BorderBrush="{DynamicResource BevelOuterDarkBrush}">
+                                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Inner" Property="Opacity" Value="0.92" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Inner" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}" />
+                            <Setter TargetName="ShadowEdge" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="TitleBarIconButton" TargetType="{x:Type Button}" BasedOn="{StaticResource RetroButton}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="MinHeight" Value="20" />
+        <Setter Property="Margin" Value="2,0,0,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border SnapsToDevicePixels="True" BorderThickness="1" BorderBrush="{DynamicResource BevelOuterDarkBrush}">
+                        <Border x:Name="Inner" Background="{DynamicResource ChromeBrush}" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource BevelLightBrush}">
+                            <Border x:Name="ShadowEdge" BorderThickness="0,0,1,1" BorderBrush="{DynamicResource BevelDarkBrush}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Inner" Property="Background" Value="{DynamicResource HoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Inner" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}" />
+                            <Setter TargetName="ShadowEdge" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="TitleBarToggleButton" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="MinHeight" Value="20" />
+        <Setter Property="Margin" Value="2,0,0,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border SnapsToDevicePixels="True" BorderThickness="1" BorderBrush="{DynamicResource BevelOuterDarkBrush}">
+                        <Border x:Name="Inner" Background="{DynamicResource ChromeBrush}" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource BevelLightBrush}">
+                            <Border x:Name="ShadowEdge" BorderThickness="0,0,1,1" BorderBrush="{DynamicResource BevelDarkBrush}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Inner" Property="Background" Value="{DynamicResource HoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Inner" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                            <Setter TargetName="Inner" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}" />
+                            <Setter TargetName="ShadowEdge" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RetroRowActionButton" TargetType="{x:Type Button}" BasedOn="{StaticResource RetroButton}">
+        <Setter Property="Padding" Value="7,2" />
+        <Setter Property="MinHeight" Value="22" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root" SnapsToDevicePixels="True" Background="{DynamicResource ChromeBrush}" BorderThickness="1" BorderBrush="{DynamicResource BevelDarkBrush}">
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Desktop widget launcher list item -->
+    <Style x:Key="WidgetFeatureButton" TargetType="{x:Type Button}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root" SnapsToDevicePixels="True" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource HoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RetroTabRadio" TargetType="{x:Type RadioButton}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Border x:Name="Outer" Margin="0,2,2,0" SnapsToDevicePixels="True" BorderThickness="1,1,1,0" BorderBrush="{DynamicResource BevelOuterDarkBrush}" Background="{DynamicResource SurfaceAltBrush}">
+                        <Border BorderThickness="1,1,0,0" BorderBrush="{DynamicResource BevelLightBrush}">
+                            <ContentPresenter x:Name="ContentHost" Margin="12,5,12,5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Outer" Property="Background" Value="{DynamicResource HoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Outer" Property="Background" Value="{DynamicResource ChromeBrush}" />
+                            <Setter TargetName="Outer" Property="Margin" Value="0,0,2,-1" />
+                            <Setter TargetName="Outer" Property="Panel.ZIndex" Value="10" />
+                            <Setter TargetName="ContentHost" Property="Margin" Value="12,6,12,6" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RetroTextBox" TargetType="{x:Type TextBox}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="MinHeight" Value="25" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Border SnapsToDevicePixels="True" BorderThickness="1,1,0,0" BorderBrush="{DynamicResource BevelDarkBrush}">
+                        <Border BorderThickness="0,0,1,1" BorderBrush="{DynamicResource BevelLightBrush}">
+                            <Border BorderThickness="1,1,0,0" BorderBrush="{DynamicResource BevelOuterDarkBrush}" Background="{TemplateBinding Background}">
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="0" />
+                            </Border>
+                        </Border>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RetroFilterChip" TargetType="{x:Type RadioButton}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0,0,4,2" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Border x:Name="Chip" SnapsToDevicePixels="True" Background="{DynamicResource SurfaceAltBrush}" BorderThickness="1" BorderBrush="{DynamicResource BevelDarkBrush}" Padding="8,3">
+                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chip" Property="Background" Value="{DynamicResource HoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chip" Property="Background" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RetroComboBox" TargetType="{x:Type ComboBox}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Padding" Value="5,2" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="{x:Type ComboBoxItem}">
+                    <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+                    <Setter Property="FontSize" Value="11.5" />
+                    <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Padding" Value="6,3" />
+                    <Setter Property="SnapsToDevicePixels" Value="True" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                                <Border x:Name="ItemBorder" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                                    <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsHighlighted" Value="True">
+                                        <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid SnapsToDevicePixels="True">
+                        <ToggleButton x:Name="ToggleButton" OverridesDefaultStyle="True" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                    <Border x:Name="Outer" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1" SnapsToDevicePixels="True">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="18" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="1" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1,0,0,0">
+                                                <Border BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="1,1,0,0">
+                                                    <Path Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.35" HorizontalAlignment="Center" VerticalAlignment="Center" Width="8" Height="4" Stretch="Uniform" />
+                                                </Border>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Outer" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="Outer" Property="Opacity" Value="0.6" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="6,2,22,2" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+                            <Border MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1" SnapsToDevicePixels="True">
+                                <Border BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1">
+                                    <ScrollViewer Margin="1" SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RetroProgressBar" TargetType="{x:Type ProgressBar}">
+        <Setter Property="Height" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ProgressBar}">
+                    <Border SnapsToDevicePixels="True" BorderThickness="1" BorderBrush="{DynamicResource BevelDarkBrush}" Background="{TemplateBinding Background}">
+                        <Grid x:Name="PART_Track" Margin="1">
+                            <Rectangle x:Name="PART_Indicator" HorizontalAlignment="Left" Fill="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RetroCheckBox" TargetType="{x:Type CheckBox}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+    </Style>
+    <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource RetroCheckBox}" />
+
+    <Style x:Key="RetroSunkenSurface" TargetType="{x:Type Border}">
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}" />
+    </Style>
+
+    <Style x:Key="RetroLedgerItem" TargetType="{x:Type ListBoxItem}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RetroFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                    <Border x:Name="RowBorder" Background="{DynamicResource SurfaceBrush}" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RuleBrush}" SnapsToDevicePixels="True">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource HoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type ToolTip}">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ChromeBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="6,3" />
+    </Style>
+
+</ResourceDictionary>

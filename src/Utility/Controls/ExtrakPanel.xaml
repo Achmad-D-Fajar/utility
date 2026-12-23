@@ -1,0 +1,377 @@
+<UserControl x:Class="Utility.Controls.ExtrakPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AllowDrop="True"
+             DragOver="Panel_DragOver"
+             Drop="Panel_Drop">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Action Bar -->
+        <Border Grid.Row="0" Margin="0,0,0,3" Padding="6,5" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="1">
+            <DockPanel LastChildFill="False">
+                <WrapPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Button Style="{StaticResource RetroButton}" Margin="0,0,5,0" Click="LoadFile_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconPlusGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.5" Width="10" Height="10" Stretch="Uniform" Margin="0,0,5,0" />
+                            <TextBlock Text="Load File" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource RetroButton}" Content="Paste" Margin="0,0,6,0" ToolTip="Paste image, file, or text from clipboard" Click="Paste_Click" />
+                    <Button Style="{StaticResource RetroPrimaryButton}" Content="Snip OCR" Padding="10,3" Margin="0,0,4,0" ToolTip="Capture screen region and extract text" Click="SnipOcr_Click" />
+                    <Button Style="{StaticResource RetroButton}" Content="Snip QR" Margin="0,0,4,0" ToolTip="Capture screen region and decode QR/barcode" Click="SnipQr_Click" />
+                    <Button Style="{StaticResource RetroButton}" Content="Pick Screen Color" Margin="0,0,8,0" ToolTip="Pick pixel color anywhere on screen" Click="SnipColor_Click" />
+                    <Button Style="{StaticResource RetroRowActionButton}" Margin="0,0,6,0" Click="OutputDir_Click">
+                        <TextBlock x:Name="OutputDirLabel" Text="Beside source" />
+                    </Button>
+                </WrapPanel>
+                <TextBlock x:Name="LoadedFileLabel" DockPanel.Dock="Right" Text="No file loaded" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource InkMutedBrush}" />
+            </DockPanel>
+        </Border>
+
+        <!-- Mode Chips -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,3">
+            <RadioButton x:Name="ChipOcr" Style="{StaticResource RetroFilterChip}" GroupName="ExtrakModes" Content="OCR &amp; Text" IsChecked="True" Checked="Mode_Checked" />
+            <RadioButton x:Name="ChipColors" Style="{StaticResource RetroFilterChip}" GroupName="ExtrakModes" Content="Colors &amp; Palette" Checked="Mode_Checked" />
+            <RadioButton x:Name="ChipSignature" Style="{StaticResource RetroFilterChip}" GroupName="ExtrakModes" Content="Signature" Checked="Mode_Checked" />
+            <RadioButton x:Name="ChipQr" Style="{StaticResource RetroFilterChip}" GroupName="ExtrakModes" Content="QR &amp; Barcode" Checked="Mode_Checked" />
+            <RadioButton x:Name="ChipTranscribe" Style="{StaticResource RetroFilterChip}" GroupName="ExtrakModes" Content="Audio/Vid → Text" Checked="Mode_Checked" />
+            <RadioButton x:Name="ChipAssets" Style="{StaticResource RetroFilterChip}" GroupName="ExtrakModes" Content="Assets &amp; Meta" Checked="Mode_Checked" />
+        </WrapPanel>
+
+        <!-- Workspace Body -->
+        <Grid Grid.Row="2">
+            <!-- 1. OCR & TEXT VIEW -->
+            <Grid x:Name="ViewOcr">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.15*" MinWidth="280" />
+                    <ColumnDefinition Width="5" />
+                    <ColumnDefinition Width="*" MinWidth="260" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource RetroSunkenSurface}" Background="{DynamicResource SurfaceAltBrush}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Padding="6,4" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+                            <DockPanel LastChildFill="False">
+                                <TextBlock DockPanel.Dock="Left" x:Name="OcrSelectionHint" Text="Drag on image to select area (or run full)" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <StackPanel x:Name="PdfPageBar" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,6,0">
+                                        <Button Style="{StaticResource RetroRowActionButton}" Content="◀" Width="22" Padding="0" Click="PdfPrev_Click" />
+                                        <TextBlock x:Name="PdfPageLabel" Text="1 / 1" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" Margin="5,0" VerticalAlignment="Center" />
+                                        <Button Style="{StaticResource RetroRowActionButton}" Content="▶" Width="22" Padding="0" Click="PdfNext_Click" />
+                                    </StackPanel>
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Clear Box" Click="ClearSelection_Click" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Grid x:Name="OcrImageContainer" Margin="6" Background="Transparent" ClipToBounds="True"
+                              MouseLeftButtonDown="Selection_MouseDown" MouseMove="Selection_MouseMove" MouseLeftButtonUp="Selection_MouseUp">
+                            <TextBlock x:Name="OcrPlaceholder" Text="Drop an image or PDF page, Paste (screenshot), or click Snip OCR." FontSize="11.5" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="320" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                            <Image x:Name="OcrPreviewImage" Stretch="Uniform" Visibility="Collapsed" />
+                            <Canvas x:Name="OcrOverlayCanvas" IsHitTestVisible="False">
+                                <Rectangle x:Name="OcrSelectRect" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" Fill="#288B3A2B" Visibility="Collapsed" />
+                            </Canvas>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
+
+                <Border Grid.Column="2" Style="{StaticResource RetroSunkenSurface}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Padding="6,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+                            <WrapPanel VerticalAlignment="Center">
+                                <Button Style="{StaticResource RetroPrimaryButton}" Content="OCR Selection / Full" Padding="10,2" Margin="0,0,5,0" Click="RunOcr_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Find Emails/URLs" Margin="0,0,4,0" Click="FindSmartFromOcr_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Copy" Margin="0,0,4,0" Click="CopyOcrText_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Save .txt" Click="SaveOcrText_Click" />
+                            </WrapPanel>
+                        </Border>
+                        <TextBlock DockPanel.Dock="Bottom" x:Name="OcrEngineStatus" Padding="6,3" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" Background="{DynamicResource SurfaceAltBrush}" />
+                        <TextBox x:Name="OcrResultBox" Style="{StaticResource RetroTextBox}" FontFamily="{DynamicResource MonoFontFamily}" FontSize="11.5" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="8" />
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- 2. COLORS & PALETTE VIEW -->
+            <Grid x:Name="ViewColors" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.1*" MinWidth="260" />
+                    <ColumnDefinition Width="5" />
+                    <ColumnDefinition Width="*" MinWidth="260" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource RetroSunkenSurface}" Background="{DynamicResource SurfaceAltBrush}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Bottom" Padding="6,4" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,1,0,0">
+                            <DockPanel>
+                                <Border x:Name="HoverSwatch" DockPanel.Dock="Left" Width="28" Height="22" Margin="0,0,8,0" BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1" Background="#FFFFFF" />
+                                <TextBlock x:Name="HoverColorInfo" Text="Move cursor over image · Click pixel to copy HEX" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource InkPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </Border>
+                        <Grid Margin="6" Background="Transparent">
+                            <TextBlock x:Name="ColorPlaceholder" Text="Drop an image to pick pixels &amp; extract dominant color palette, or click Pick Screen Color." FontSize="11.5" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="320" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                            <Image x:Name="ColorPreviewImage" Stretch="Uniform" Cursor="Cross" Visibility="Collapsed" MouseMove="ColorImage_MouseMove" MouseLeftButtonDown="ColorImage_Click" />
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
+
+                <Border Grid.Column="2" Style="{StaticResource RetroSunkenSurface}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Padding="6,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+                            <WrapPanel VerticalAlignment="Center">
+                                <TextBlock Text="Colors:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" />
+                                <ComboBox x:Name="PaletteCountCombo" Style="{StaticResource RetroComboBox}" Width="56" Margin="0,0,6,0">
+                                    <ComboBoxItem Content="5" Tag="5" />
+                                    <ComboBoxItem Content="6" Tag="6" IsSelected="True" />
+                                    <ComboBoxItem Content="8" Tag="8" />
+                                    <ComboBoxItem Content="10" Tag="10" />
+                                    <ComboBoxItem Content="12" Tag="12" />
+                                </ComboBox>
+                                <Button Style="{StaticResource RetroPrimaryButton}" Content="Extract Palette" Padding="10,2" Margin="0,0,4,0" Click="ExtractPalette_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Save PNG" Margin="0,0,4,0" Click="SavePalettePng_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Copy CSS" Margin="0,0,4,0" Click="CopyCssPalette_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Copy JSON" Click="CopyJsonPalette_Click" />
+                            </WrapPanel>
+                        </Border>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                            <StackPanel>
+                                <TextBlock Text="DOMINANT PALETTE (click swatch to copy HEX)" FontFamily="{DynamicResource MonoFontFamily}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,5" />
+                                <WrapPanel x:Name="PaletteSwatchesPanel" Margin="0,0,0,10" />
+                                <TextBlock Text="PICKED COLORS" FontFamily="{DynamicResource MonoFontFamily}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource InkMutedBrush}" Margin="0,4,0,5" />
+                                <WrapPanel x:Name="PickedSwatchesPanel" Margin="0,0,0,8" />
+                                <TextBlock x:Name="SelectedColorDetail" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" TextWrapping="Wrap" Foreground="{DynamicResource InkPrimaryBrush}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- 3. SIGNATURE / STAMP EXTRACTOR VIEW -->
+            <Grid x:Name="ViewSignature" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border x:Name="SigReturnBanner" Grid.Row="0" Visibility="Collapsed" Margin="0,0,0,3" Padding="8,5" Background="{DynamicResource SelectionBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="SigReturnUseBtn" Style="{StaticResource RetroPrimaryButton}" Content="Use Signature in Edit →" Padding="10,2" Margin="0,0,5,0" IsEnabled="False" Click="UseSigInEditReturn_Click" />
+                            <Button Style="{StaticResource RetroRowActionButton}" Content="Cancel" Click="CancelReturnToEdit_Click" />
+                        </StackPanel>
+                        <TextBlock x:Name="SigReturnBannerText" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" Text="Extracting signature for Edit — load a photo/scan/PDF and click Extract Signature." />
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="1" Margin="0,0,0,3" Padding="6,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="1">
+                    <WrapPanel VerticalAlignment="Center">
+                        <TextBlock Text="Ink Color:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                        <ComboBox x:Name="SigInkCombo" Style="{StaticResource RetroComboBox}" Width="106" Margin="0,0,10,0">
+                            <ComboBoxItem Content="Pure Black" Tag="black" IsSelected="True" />
+                            <ComboBoxItem Content="Ink Blue" Tag="blue" />
+                            <ComboBoxItem Content="Stamp Red" Tag="red" />
+                            <ComboBoxItem Content="Original Ink" Tag="original" />
+                        </ComboBox>
+                        <TextBlock Text="Sensitivity:" VerticalAlignment="Center" Margin="0,0,5,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                        <Slider x:Name="SigSensitivitySlider" Width="100" Minimum="10" Maximum="90" Value="50" VerticalAlignment="Center" Margin="0,0,4,0" ValueChanged="SigSensitivity_Changed" />
+                        <TextBlock x:Name="SigSensitivityLabel" Text="50" FontFamily="{DynamicResource MonoFontFamily}" FontSize="11" Width="24" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <CheckBox x:Name="SigAutoCropCheck" Content="Auto-crop" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource RetroPrimaryButton}" Content="Extract Signature" Padding="12,2" Margin="0,0,6,0" Click="ExtractSignature_Click" />
+                        <Button x:Name="SigStampPdfBtn" Style="{StaticResource RetroButton}" Content="Stamp on PDF (Edit)" Margin="0,0,4,0" IsEnabled="False" Click="StampSigOnPdf_Click" />
+                        <Button x:Name="SigStampImgBtn" Style="{StaticResource RetroButton}" Content="Stamp on Image (Edit)" Margin="0,0,4,0" IsEnabled="False" Click="StampSigOnImage_Click" />
+                        <Button x:Name="SigSaveLibBtn" Style="{StaticResource RetroRowActionButton}" Content="Save to Library" Margin="0,0,4,0" IsEnabled="False" Click="SaveSigToLibrary_Click" />
+                        <Button x:Name="SigCopyBtn" Style="{StaticResource RetroRowActionButton}" Content="Copy PNG" Margin="0,0,4,0" IsEnabled="False" Click="CopySigPng_Click" />
+                        <Button x:Name="SigOpenBtn" Style="{StaticResource RetroRowActionButton}" Content="Open" Margin="0,0,4,0" IsEnabled="False" Click="OpenSig_Click" />
+                        <Button x:Name="SigFolderBtn" Style="{StaticResource RetroRowActionButton}" Content="Folder" IsEnabled="False" Click="RevealSig_Click" />
+                    </WrapPanel>
+                </Border>
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="5" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource RetroSunkenSurface}" Background="{DynamicResource SurfaceAltBrush}">
+                        <Grid Margin="6">
+                            <TextBlock x:Name="SigSrcPlaceholder" Text="Load a photo or scan of a handwritten signature or stamp on paper." FontSize="11.5" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="280" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                            <Image x:Name="SigSrcImage" Stretch="Uniform" Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
+                    <Border Grid.Column="2" Style="{StaticResource RetroSunkenSurface}" Background="{StaticResource CheckerBrush}">
+                        <Grid Margin="6">
+                            <TextBlock x:Name="SigOutPlaceholder" Text="Transparent signature PNG preview appears here" FontSize="11.5" Background="{DynamicResource SurfaceBrush}" Padding="8,4" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                            <Image x:Name="SigOutImage" Stretch="Uniform" Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- 4. QR & BARCODE SCANNER VIEW -->
+            <Grid x:Name="ViewQr" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.9*" MinWidth="240" />
+                    <ColumnDefinition Width="5" />
+                    <ColumnDefinition Width="1.2*" MinWidth="280" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource RetroSunkenSurface}" Background="{DynamicResource SurfaceAltBrush}">
+                    <Grid Margin="6">
+                        <TextBlock x:Name="QrPlaceholder" Text="Load an image/PDF or click Snip QR to decode QR codes, Wi-Fi payloads, and barcodes." FontSize="11.5" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="280" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                        <Image x:Name="QrPreviewImage" Stretch="Uniform" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+                <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
+                <Border Grid.Column="2" Style="{StaticResource RetroSunkenSurface}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Padding="6,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+                            <WrapPanel>
+                                <Button Style="{StaticResource RetroPrimaryButton}" Content="Scan Loaded File" Padding="10,2" Margin="0,0,5,0" Click="ScanQr_Click" />
+                                <Button Style="{StaticResource RetroButton}" Content="Snip QR From Screen" Click="SnipQr_Click" />
+                            </WrapPanel>
+                        </Border>
+                        <ListBox x:Name="QrResultsList" Background="Transparent" BorderThickness="0" Padding="6" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,5" Padding="7,5" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                                                <Button Style="{StaticResource RetroRowActionButton}" Content="Copy" Margin="0,0,4,0" Tag="{Binding Text}" Click="CopyQrText_Click" />
+                                                <Button Style="{StaticResource RetroRowActionButton}" Content="Open" Visibility="{Binding OpenVisibility}" Tag="{Binding Text}" Click="OpenQrUrl_Click" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                                    <Border Padding="4,0" Margin="0,0,5,0" Background="{DynamicResource SelectionBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1">
+                                                        <TextBlock Text="{Binding Format}" FontFamily="{DynamicResource MonoFontFamily}" FontSize="9.5" FontWeight="SemiBold" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding KindLabel}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Summary}" FontFamily="{DynamicResource MonoFontFamily}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource InkPrimaryBrush}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- 5. AUDIO / VIDEO -> TEXT (FASTER-WHISPER) -->
+            <Grid x:Name="ViewTranscribe" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Margin="0,0,0,3" Padding="7,6" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="1">
+                    <WrapPanel VerticalAlignment="Center">
+                        <Button Style="{StaticResource RetroButton}" Content="Browse Audio/Video" Margin="0,0,8,0" Click="BrowseMedia_Click" />
+                        <TextBlock Text="Model:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                        <ComboBox x:Name="WhisperModelCombo" Style="{StaticResource RetroComboBox}" Width="185" Margin="0,0,8,0" SelectionChanged="WhisperOptions_Changed">
+                            <ComboBoxItem Content="Tiny (~75 MB, Fastest)" Tag="tiny" />
+                            <ComboBoxItem Content="Base (~145 MB, Balanced)" Tag="base" IsSelected="True" />
+                            <ComboBoxItem Content="Small (~465 MB, Accurate)" Tag="small" />
+                            <ComboBoxItem Content="Medium (~1.5 GB, Max)" Tag="medium" />
+                        </ComboBox>
+                        <TextBlock Text="Lang:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                        <ComboBox x:Name="WhisperLangCombo" Style="{StaticResource RetroComboBox}" Width="120" Margin="0,0,8,0" SelectionChanged="WhisperOptions_Changed">
+                            <ComboBoxItem Content="Auto-detect" Tag="auto" IsSelected="True" />
+                            <ComboBoxItem Content="English (en)" Tag="en" />
+                            <ComboBoxItem Content="Indonesian (id)" Tag="id" />
+                            <ComboBoxItem Content="Japanese (ja)" Tag="ja" />
+                            <ComboBoxItem Content="Chinese (zh)" Tag="zh" />
+                            <ComboBoxItem Content="Korean (ko)" Tag="ko" />
+                            <ComboBoxItem Content="Spanish (es)" Tag="es" />
+                            <ComboBoxItem Content="French (fr)" Tag="fr" />
+                            <ComboBoxItem Content="German (de)" Tag="de" />
+                        </ComboBox>
+                        <TextBlock Text="Output:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                        <ComboBox x:Name="WhisperFormatCombo" Style="{StaticResource RetroComboBox}" Width="126" Margin="0,0,8,0">
+                            <ComboBoxItem Content="Plain Text (.txt)" Tag="txt" />
+                            <ComboBoxItem Content="Timestamps (.txt)" Tag="timestamped" />
+                            <ComboBoxItem Content="SRT Subtitles" Tag="srt" />
+                            <ComboBoxItem Content="VTT Subtitles" Tag="vtt" />
+                            <ComboBoxItem Content="All Formats" Tag="all" IsSelected="True" />
+                        </ComboBox>
+                        <Button x:Name="TranscribeBtn" Style="{StaticResource RetroPrimaryButton}" Content="Transcribe" Padding="14,3" Margin="0,0,5,0" Click="Transcribe_Click" />
+                        <Button x:Name="TranscribeCancelBtn" Style="{StaticResource RetroRowActionButton}" Content="Cancel" IsEnabled="False" Click="CancelJob_Click" />
+                    </WrapPanel>
+                </Border>
+                <Border Grid.Row="1" Margin="0,0,0,3" Padding="6,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar x:Name="TranscribeProgress" Style="{StaticResource RetroProgressBar}" Minimum="0" Maximum="100" Value="0" Height="14" />
+                        <TextBlock Grid.Column="1" x:Name="TranscribeStageText" Text="First run downloads the selected Whisper model once locally into %LocalAppData%\Utility\whisper-models." FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                    </Grid>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource RetroSunkenSurface}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Padding="6,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+                            <DockPanel LastChildFill="False">
+                                <WrapPanel DockPanel.Dock="Left">
+                                    <RadioButton x:Name="TrViewPlain" Style="{StaticResource RetroFilterChip}" GroupName="TrView" Content="Plain" IsChecked="True" Checked="TrView_Checked" />
+                                    <RadioButton x:Name="TrViewTs" Style="{StaticResource RetroFilterChip}" GroupName="TrView" Content="Timestamps" Checked="TrView_Checked" />
+                                    <RadioButton x:Name="TrViewSrt" Style="{StaticResource RetroFilterChip}" GroupName="TrView" Content="SRT" Checked="TrView_Checked" />
+                                    <RadioButton x:Name="TrViewVtt" Style="{StaticResource RetroFilterChip}" GroupName="TrView" Content="VTT" Checked="TrView_Checked" />
+                                </WrapPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Find Emails/URLs" Margin="0,0,4,0" Click="FindSmartFromTranscript_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Copy" Margin="0,0,4,0" Click="CopyTranscript_Click" />
+                                    <Button x:Name="TrOpenFileBtn" Style="{StaticResource RetroRowActionButton}" Content="Open Folder" IsEnabled="False" Click="OpenLastOutput_Click" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <TextBox x:Name="TranscriptBox" Style="{StaticResource RetroTextBox}" FontFamily="{DynamicResource MonoFontFamily}" FontSize="11.5" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="8" />
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- 6. ASSETS, VIDEO FRAMES/SUBS, METADATA & SMART DATA -->
+            <Grid x:Name="ViewAssets" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Margin="0,0,0,3" Padding="7,5" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="1">
+                    <WrapPanel VerticalAlignment="Center">
+                        <CheckBox x:Name="AstImagesCheck" Content="Images" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <CheckBox x:Name="AstTablesCheck" Content="Tables (CSV)" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <CheckBox x:Name="AstTextCheck" Content="Text" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <CheckBox x:Name="AstLinksCheck" Content="Links &amp; Fonts" IsChecked="True" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <Button Style="{StaticResource RetroPrimaryButton}" Content="Extract Doc Assets" Padding="10,2" Margin="0,0,5,0" Click="ExtractAssets_Click" />
+                        <Button Style="{StaticResource RetroButton}" Content="Metadata &amp; Hashes" Margin="0,0,4,0" Click="ExtractMetadata_Click" />
+                        <Button Style="{StaticResource RetroButton}" Content="Smart Data" Margin="0,0,6,0" ToolTip="Extract emails, URLs, phones, dates, amounts" Click="ExtractSmartData_Click" />
+                        <TextBlock Text="Frame:" VerticalAlignment="Center" Margin="0,0,3,0" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" />
+                        <TextBox x:Name="FrameTimeBox" Style="{StaticResource RetroTextBox}" Width="66" Text="00:00:01" VerticalContentAlignment="Center" Margin="0,0,4,0" />
+                        <Button Style="{StaticResource RetroRowActionButton}" Content="Grab Frame" Margin="0,0,4,0" Click="GrabFrame_Click" />
+                        <Button Style="{StaticResource RetroRowActionButton}" Content="Keyframes" Margin="0,0,4,0" Click="GrabKeyframes_Click" />
+                        <Button Style="{StaticResource RetroRowActionButton}" Content="Rip Subs (.srt)" Click="RipSubs_Click" />
+                    </WrapPanel>
+                </Border>
+                <Border Grid.Row="1" Style="{StaticResource RetroSunkenSurface}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Padding="6,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+                            <DockPanel LastChildFill="False">
+                                <TextBlock x:Name="AssetsSummaryLabel" DockPanel.Dock="Left" Text="Load any PDF, Office doc, image, video, audio, or file." FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Copy Report" Margin="0,0,4,0" Click="CopyAssets_Click" />
+                                    <Button x:Name="AssetsOpenBtn" Style="{StaticResource RetroRowActionButton}" Content="Open Folder" IsEnabled="False" Click="OpenLastOutput_Click" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <TextBox x:Name="AssetsResultBox" Style="{StaticResource RetroTextBox}" FontFamily="{DynamicResource MonoFontFamily}" FontSize="11.5" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="8" IsReadOnly="True" />
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

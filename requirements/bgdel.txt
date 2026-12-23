@@ -1,0 +1,7 @@
+rembg[cpu]
+onnxruntime
+PyMatting
+pillow
+pillow-heif
+numpy
+scipy

@@ -1,0 +1,751 @@
+<UserControl x:Class="Utility.Controls.EditPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AllowDrop="True"
+             DragOver="Panel_DragOver"
+             Drop="Panel_Drop">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Toolbar -->
+        <Border Grid.Row="0" Margin="0,0,0,3" Padding="6,5" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="1">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource RetroButton}" Margin="0,0,5,0" Click="OpenFile_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconPlusGeo}" Stroke="{DynamicResource InkPrimaryBrush}" StrokeThickness="1.5" Width="10" Height="10" Stretch="Uniform" Margin="0,0,5,0" />
+                            <TextBlock Text="Open File" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource RetroPrimaryButton}" Content="New Slate" Padding="10,3" Margin="0,0,8,0" ToolTip="Create a custom color &amp; size canvas/slate (Pas Foto, Reels, YouTube, etc.) and place any image, video, or audio on it" Click="NewSlate_Click" />
+                    <Border x:Name="FileBadge" Visibility="Collapsed" Padding="6,2" Margin="0,0,8,0" Background="{DynamicResource SelectionBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="FileBadgeText" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" />
+                    </Border>
+                    <TextBlock x:Name="FileMetaText" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" Text="No file loaded (Video, Audio, Image, PDF, Text)" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource RetroRowActionButton}" Margin="0,0,5,0" Click="OutputDir_Click">
+                        <TextBlock x:Name="OutputDirLabel" Text="Beside source" />
+                    </Button>
+                    <Button x:Name="ChainEditBtn" Style="{StaticResource RetroRowActionButton}" Content="Use Result" IsEnabled="False" Margin="0,0,4,0" ToolTip="Load the last edited file back in for another edit" Click="ChainEdit_Click" />
+                    <Button x:Name="OpenOutBtn" Style="{StaticResource RetroRowActionButton}" Content="Open" IsEnabled="False" Margin="0,0,4,0" Click="OpenOutput_Click" />
+                    <Button x:Name="RevealOutBtn" Style="{StaticResource RetroRowActionButton}" Content="Folder" IsEnabled="False" Click="RevealOutput_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main 2-Pane Body -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" MinWidth="275" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column: Edit Controls -->
+            <Border Grid.Column="0" Style="{StaticResource RetroSunkenSurface}" Background="{DynamicResource SurfaceAltBrush}">
+                <DockPanel>
+                    <!-- Bottom Apply Action Bar -->
+                    <Border DockPanel.Dock="Bottom" Padding="8,7" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <Grid x:Name="ProgressRow" Visibility="Collapsed" Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ProgressBar x:Name="EditProgressBar" Style="{StaticResource RetroProgressBar}" Minimum="0" Maximum="100" Value="0" />
+                                <TextBlock x:Name="EditStageText" Grid.Column="1" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                            </Grid>
+                            <Border x:Name="ErrorBox" Visibility="Collapsed" Margin="0,0,0,6" Padding="6,4" Background="{DynamicResource OverdueSurfaceBrush}" BorderBrush="{DynamicResource OverdueTextBrush}" BorderThickness="1">
+                                <TextBlock x:Name="ErrorText" FontSize="10.5" TextWrapping="Wrap" Foreground="{DynamicResource OverdueTextBrush}" />
+                            </Border>
+                            <Border x:Name="ResultBox" Visibility="Collapsed" Margin="0,0,0,6" Padding="6,4" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1">
+                                <TextBlock x:Name="ResultText" FontSize="10.5" TextWrapping="Wrap" Foreground="{DynamicResource InkPrimaryBrush}" />
+                            </Border>
+                            <Button x:Name="ApplyBtn" Style="{StaticResource RetroPrimaryButton}" Content="Apply Edit" Padding="14,5" IsEnabled="False" Click="Apply_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Scrollable Tool Options -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="9,8">
+                            <TextBlock Text="OPERATION" FontFamily="{DynamicResource MonoFontFamily}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,3" />
+                            <ComboBox x:Name="OpCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,10" SelectionChanged="OpCombo_Changed" />
+
+                            <TextBlock x:Name="NoFileControlsHint" Text="Drop or open any file to see its editing tools." FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" />
+
+                            <!-- CUSTOM SLATE / CANVAS (Image, Video, Audio -> PNG/JPG/MP4) -->
+                            <StackPanel x:Name="PanelSlate" Visibility="Collapsed">
+                                <TextBlock Text="Size preset" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <ComboBox x:Name="SlatePresetCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,5" SelectionChanged="SlatePreset_Changed">
+                                    <ComboBoxItem Content="Pas Foto 3×4 cm (354×472)" Tag="354x472" IsSelected="True" />
+                                    <ComboBoxItem Content="Pas Foto 4×6 cm (472×709)" Tag="472x709" />
+                                    <ComboBoxItem Content="Pas Foto 2×3 cm (236×354)" Tag="236x354" />
+                                    <ComboBoxItem Content="Passport 35×45 mm (413×531)" Tag="413x531" />
+                                    <ComboBoxItem Content="Square 1:1 (1080×1080)" Tag="1080x1080" />
+                                    <ComboBoxItem Content="Portrait 4:5 (1080×1350)" Tag="1080x1350" />
+                                    <ComboBoxItem Content="Reels / Shorts 9:16 (1080×1920)" Tag="1080x1920" />
+                                    <ComboBoxItem Content="YouTube 16:9 (1920×1080)" Tag="1920x1080" />
+                                    <ComboBoxItem Content="Custom size" Tag="custom" />
+                                </ComboBox>
+                                <UniformGrid Columns="2" Margin="0,0,0,5">
+                                    <StackPanel Margin="0,0,3,0"><TextBlock Text="Width (px)" FontSize="10"/><TextBox x:Name="SlateWBox" Style="{StaticResource RetroTextBox}" Text="354" TextChanged="SlatePreview_Changed"/></StackPanel>
+                                    <StackPanel Margin="3,0,0,0"><TextBlock Text="Height (px)" FontSize="10"/><TextBox x:Name="SlateHBox" Style="{StaticResource RetroTextBox}" Text="472" TextChanged="SlatePreview_Changed"/></StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="Slate color (#HEX or transparent)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <TextBox x:Name="SlateColorBox" Style="{StaticResource RetroTextBox}" Text="#DB1514" FontFamily="{DynamicResource MonoFontFamily}" Margin="0,0,0,4" TextChanged="SlatePreview_Changed" />
+                                <WrapPanel Margin="0,0,0,6">
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Red" Background="#DB1514" Foreground="White" Margin="0,0,3,3" Tag="#DB1514" Click="SlateColor_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Blue" Background="#0B4FA8" Foreground="White" Margin="0,0,3,3" Tag="#0B4FA8" Click="SlateColor_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="White" Margin="0,0,3,3" Tag="#FFFFFF" Click="SlateColor_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Black" Margin="0,0,3,3" Tag="#111114" Click="SlateColor_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Transp." Margin="0,0,3,3" Tag="transparent" Click="SlateColor_Click" />
+                                </WrapPanel>
+                                <TextBlock Text="Media on slate (Image / Video / Audio)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <DockPanel Margin="0,0,0,5">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroRowActionButton}" Content="×" Width="22" Padding="0" Margin="3,0,0,0" Click="SlateClearMedia_Click" />
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroButton}" Content="Pick…" Margin="4,0,0,0" Click="SlatePickMedia_Click" />
+                                    <TextBox x:Name="SlateMediaBox" Style="{StaticResource RetroTextBox}" IsReadOnly="True" FontSize="10.5" />
+                                </DockPanel>
+                                <TextBlock Text="Extra audio track (optional → outputs MP4)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <DockPanel Margin="0,0,0,5">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroRowActionButton}" Content="×" Width="22" Padding="0" Margin="3,0,0,0" Click="SlateClearAudio_Click" />
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroButton}" Content="Pick…" Margin="4,0,0,0" Click="SlatePickAudio_Click" />
+                                    <TextBox x:Name="SlateAudioBox" Style="{StaticResource RetroTextBox}" IsReadOnly="True" FontSize="10.5" />
+                                </DockPanel>
+                                <TextBlock Text="Fit / placement" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <ComboBox x:Name="SlateFitCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,5" SelectionChanged="SlateFit_Changed">
+                                    <ComboBoxItem Content="Fit inside slate" Tag="fit" IsSelected="True" />
+                                    <ComboBoxItem Content="Fill / Cover (Pas Foto)" Tag="cover" />
+                                    <ComboBoxItem Content="Custom scale &amp; position" Tag="custom" />
+                                </ComboBox>
+                                <UniformGrid x:Name="SlateCustomGrid" Columns="3" Margin="0,0,0,5" Visibility="Collapsed">
+                                    <StackPanel Margin="0,0,2,0"><TextBlock Text="Scale %" FontSize="9.5"/><TextBox x:Name="SlateScaleBox" Style="{StaticResource RetroTextBox}" Text="90" TextChanged="SlatePreview_Changed"/></StackPanel>
+                                    <StackPanel Margin="2,0,2,0"><TextBlock Text="X %" FontSize="9.5"/><TextBox x:Name="SlateXBox" Style="{StaticResource RetroTextBox}" Text="50" TextChanged="SlatePreview_Changed"/></StackPanel>
+                                    <StackPanel Margin="2,0,0,0"><TextBlock Text="Y %" FontSize="9.5"/><TextBox x:Name="SlateYBox" Style="{StaticResource RetroTextBox}" Text="50" TextChanged="SlatePreview_Changed"/></StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="Optional title text" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <TextBox x:Name="SlateTitleBox" Style="{StaticResource RetroTextBox}" Margin="0,0,0,5" TextChanged="SlatePreview_Changed" />
+                                <UniformGrid Columns="2">
+                                    <StackPanel Margin="0,0,3,0">
+                                        <TextBlock Text="Output" FontSize="10"/>
+                                        <ComboBox x:Name="SlateOutputCombo" Style="{StaticResource RetroComboBox}">
+                                            <ComboBoxItem Content="Auto (PNG/MP4)" Tag="auto" IsSelected="True" />
+                                            <ComboBoxItem Content="PNG Image" Tag="png" />
+                                            <ComboBoxItem Content="JPG Image" Tag="jpg" />
+                                            <ComboBoxItem Content="MP4 Video" Tag="mp4" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Margin="3,0,0,0"><TextBlock Text="Static MP4 (s)" FontSize="10"/><TextBox x:Name="SlateDurBox" Style="{StaticResource RetroTextBox}" Text="5"/></StackPanel>
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <!-- TRIM (Video / Audio) -->
+                            <StackPanel x:Name="PanelTrim" Visibility="Collapsed">
+                                <TextBlock Text="Start time (s or MM:SS)" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroRowActionButton}" Content="From player" Margin="5,0,0,0" Click="SetTrimStart_Click" />
+                                    <TextBox x:Name="TrimStartBox" Style="{StaticResource RetroTextBox}" Text="00:00" FontFamily="{DynamicResource MonoFontFamily}" />
+                                </DockPanel>
+                                <TextBlock Text="End time (s or MM:SS)" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroRowActionButton}" Content="From player" Margin="5,0,0,0" Click="SetTrimEnd_Click" />
+                                    <TextBox x:Name="TrimEndBox" Style="{StaticResource RetroTextBox}" Text="end" FontFamily="{DynamicResource MonoFontFamily}" />
+                                </DockPanel>
+                                <CheckBox x:Name="TrimFastCopyCheck" Content="Fast lossless copy (instant, keyframe-snapped)" FontSize="11" />
+                            </StackPanel>
+
+                            <!-- SPLIT (Video / Audio) -->
+                            <StackPanel x:Name="PanelSplit" Visibility="Collapsed">
+                                <TextBlock Text="Split mode" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <ComboBox x:Name="SplitModeCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,8" SelectionChanged="SubOption_Changed">
+                                    <ComboBoxItem Content="At timestamps" Tag="timestamps" IsSelected="True" />
+                                    <ComboBoxItem Content="Every N seconds" Tag="interval" />
+                                </ComboBox>
+                                <StackPanel x:Name="SplitTsPanel">
+                                    <DockPanel Margin="0,0,0,3">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource RetroRowActionButton}" Content="+ Mark time" FontSize="10" MinHeight="18" Click="AddSplitMark_Click" />
+                                        <TextBlock Text="Cut timestamps (comma-sep)" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <TextBox x:Name="SplitTsBox" Style="{StaticResource RetroTextBox}" FontFamily="{DynamicResource MonoFontFamily}" ToolTip="Example: 00:10, 00:25, 00:40" />
+                                </StackPanel>
+                                <StackPanel x:Name="SplitIntervalPanel" Visibility="Collapsed">
+                                    <TextBlock Text="Seconds per part" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <TextBox x:Name="SplitChunkBox" Style="{StaticResource RetroTextBox}" Text="30" FontFamily="{DynamicResource MonoFontFamily}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- CHOP (Video / Audio) -->
+                            <StackPanel x:Name="PanelChop" Visibility="Collapsed">
+                                <TextBlock Text="Sections to remove (MM:SS-MM:SS, comma-sep)" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,3" />
+                                <TextBox x:Name="ChopRangesBox" Style="{StaticResource RetroTextBox}" Height="56" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="{DynamicResource MonoFontFamily}" ToolTip="Example: 00:05-00:12, 00:30-00:35" />
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Mark In" Margin="0,0,4,4" Click="ChopMarkIn_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Mark Out &amp; Add" Margin="0,0,4,4" Click="ChopMarkOut_Click" />
+                                    <TextBlock x:Name="ChopPendingText" VerticalAlignment="Center" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10" Foreground="{DynamicResource AccentBrush}" Margin="2,0,0,4" />
+                                </WrapPanel>
+                                <TextBlock Text="Keeps everything else and stitches cleanly." FontSize="10" Foreground="{DynamicResource InkMutedBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+
+                            <!-- SPEED (Video / Audio) -->
+                            <StackPanel x:Name="PanelSpeed" Visibility="Collapsed">
+                                <TextBlock Text="Playback speed multiplier" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,3" />
+                                <TextBox x:Name="SpeedBox" Style="{StaticResource RetroTextBox}" Text="1.5" FontFamily="{DynamicResource MonoFontFamily}" Margin="0,0,0,6" />
+                                <WrapPanel Margin="0,0,0,6">
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="0.25x" Margin="0,0,3,3" Tag="0.25" Click="SpeedPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="0.5x" Margin="0,0,3,3" Tag="0.5" Click="SpeedPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="0.75x" Margin="0,0,3,3" Tag="0.75" Click="SpeedPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="1.25x" Margin="0,0,3,3" Tag="1.25" Click="SpeedPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="1.5x" Margin="0,0,3,3" Tag="1.5" Click="SpeedPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="2x" Margin="0,0,3,3" Tag="2" Click="SpeedPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="3x" Margin="0,0,3,3" Tag="3" Click="SpeedPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="4x" Margin="0,0,3,3" Tag="4" Click="SpeedPreset_Click" />
+                                </WrapPanel>
+                                <CheckBox x:Name="SpeedMuteCheck" Content="Mute audio track (video only)" FontSize="11" />
+                                <TextBlock Text="Pitch-preserving audio speed (atempo chain)." FontSize="10" Foreground="{DynamicResource InkMutedBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+
+                            <!-- REFRAME (Video) -->
+                            <StackPanel x:Name="PanelReframe" Visibility="Collapsed">
+                                <TextBlock Text="Aspect ratio" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <ComboBox x:Name="ReframeAspectCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,6">
+                                    <ComboBoxItem Content="9:16 (Reels / TikTok / Shorts)" Tag="9:16" IsSelected="True" />
+                                    <ComboBoxItem Content="1:1 (Square)" Tag="1:1" />
+                                    <ComboBoxItem Content="4:5 (Instagram Feed)" Tag="4:5" />
+                                    <ComboBoxItem Content="16:9 (YouTube Landscape)" Tag="16:9" />
+                                    <ComboBoxItem Content="4:3 (Classic)" Tag="4:3" />
+                                    <ComboBoxItem Content="21:9 (Ultrawide)" Tag="21:9" />
+                                    <ComboBoxItem Content="Keep Original (Rotate/Flip)" Tag="original" />
+                                </ComboBox>
+                                <TextBlock Text="Fit mode" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <ComboBox x:Name="ReframeModeCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,6">
+                                    <ComboBoxItem Content="Crop / Fill frame" Tag="crop" IsSelected="True" />
+                                    <ComboBoxItem Content="Fit + Blurred background" Tag="blur" />
+                                    <ComboBoxItem Content="Fit + Black bars" Tag="black" />
+                                    <ComboBoxItem Content="Fit + White bars" Tag="white" />
+                                </ComboBox>
+                                <TextBlock Text="Crop anchor" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <ComboBox x:Name="ReframeAnchorCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,6">
+                                    <ComboBoxItem Content="Center" Tag="center" IsSelected="True" />
+                                    <ComboBoxItem Content="Top" Tag="top" />
+                                    <ComboBoxItem Content="Bottom" Tag="bottom" />
+                                    <ComboBoxItem Content="Left" Tag="left" />
+                                    <ComboBoxItem Content="Right" Tag="right" />
+                                </ComboBox>
+                                <TextBlock Text="Rotate" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <ComboBox x:Name="ReframeRotateCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,6">
+                                    <ComboBoxItem Content="0°" Tag="0" IsSelected="True" />
+                                    <ComboBoxItem Content="90° CW" Tag="90" />
+                                    <ComboBoxItem Content="180°" Tag="180" />
+                                    <ComboBoxItem Content="270° CW" Tag="270" />
+                                </ComboBox>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox x:Name="ReframeFlipHCheck" Content="Flip H" Margin="0,0,12,0" FontSize="11" />
+                                    <CheckBox x:Name="ReframeFlipVCheck" Content="Flip V" FontSize="11" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- ADD MEDIA (Video) -->
+                            <StackPanel x:Name="PanelAddMedia" Visibility="Collapsed">
+                                <TextBlock Text="Action" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <ComboBox x:Name="AddMediaModeCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,6" SelectionChanged="SubOption_Changed">
+                                    <ComboBoxItem Content="Overlay image / video (PiP / logo)" Tag="overlay" IsSelected="True" />
+                                    <ComboBoxItem Content="Add / mix audio track" Tag="audio" />
+                                    <ComboBoxItem Content="Append / join clips or photos" Tag="join" />
+                                </ComboBox>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroButton}" Content="Pick..." Margin="5,0,0,0" Click="PickExtraMedia_Click" />
+                                    <TextBox x:Name="ExtraMediaBox" Style="{StaticResource RetroTextBox}" IsReadOnly="True" FontSize="10.5" />
+                                </DockPanel>
+
+                                <!-- Overlay options -->
+                                <StackPanel x:Name="AddOverlayOpts">
+                                    <TextBlock Text="Position" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <ComboBox x:Name="OvPosCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,5">
+                                        <ComboBoxItem Content="Bottom Right" Tag="bottom-right" IsSelected="True" />
+                                        <ComboBoxItem Content="Bottom Left" Tag="bottom-left" />
+                                        <ComboBoxItem Content="Top Right" Tag="top-right" />
+                                        <ComboBoxItem Content="Top Left" Tag="top-left" />
+                                        <ComboBoxItem Content="Center" Tag="center" />
+                                    </ComboBox>
+                                    <UniformGrid Columns="2" Margin="0,0,0,5">
+                                        <StackPanel Margin="0,0,3,0">
+                                            <TextBlock Text="Scale (%)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                            <TextBox x:Name="OvScaleBox" Style="{StaticResource RetroTextBox}" Text="25" />
+                                        </StackPanel>
+                                        <StackPanel Margin="3,0,0,0">
+                                            <TextBlock Text="Opacity (%)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                            <TextBox x:Name="OvOpacityBox" Style="{StaticResource RetroTextBox}" Text="100" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,3,0">
+                                            <TextBlock Text="Show from (s, opt)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                            <TextBox x:Name="OvStartBox" Style="{StaticResource RetroTextBox}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="3,0,0,0">
+                                            <TextBlock Text="Until (s, opt)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                            <TextBox x:Name="OvEndBox" Style="{StaticResource RetroTextBox}" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+
+                                <!-- Audio overlay options -->
+                                <StackPanel x:Name="AddAudioOpts" Visibility="Collapsed">
+                                    <ComboBox x:Name="AddAudioModeCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,5">
+                                        <ComboBoxItem Content="Mix with original audio" Tag="mix" IsSelected="True" />
+                                        <ComboBoxItem Content="Replace original audio" Tag="replace" />
+                                    </ComboBox>
+                                    <UniformGrid Columns="2" Margin="0,0,0,5">
+                                        <StackPanel Margin="0,0,3,0">
+                                            <TextBlock Text="Original Vol (%)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                            <TextBox x:Name="OrigVolBox" Style="{StaticResource RetroTextBox}" Text="100" />
+                                        </StackPanel>
+                                        <StackPanel Margin="3,0,0,0">
+                                            <TextBlock Text="Added Vol (%)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                            <TextBox x:Name="AddedVolBox" Style="{StaticResource RetroTextBox}" Text="100" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <TextBlock Text="Start offset (s)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                    <TextBox x:Name="AddOffsetBox" Style="{StaticResource RetroTextBox}" Text="0" Margin="0,0,0,5" />
+                                    <CheckBox x:Name="LoopAudioCheck" Content="Loop audio to video length" FontSize="11" />
+                                </StackPanel>
+
+                                <!-- Join options -->
+                                <StackPanel x:Name="AddJoinOpts" Visibility="Collapsed">
+                                    <TextBlock Text="Duration per added image (s)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <TextBox x:Name="JoinImgDurBox" Style="{StaticResource RetroTextBox}" Text="3" />
+                                    <TextBlock Text="Multi-select files in Pick... to append several clips/photos." FontSize="10" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- VOLUME / FADE (Video & Audio) -->
+                            <StackPanel x:Name="PanelVolume" Visibility="Collapsed">
+                                <DockPanel Margin="0,0,0,2">
+                                    <TextBlock x:Name="VolPctLabel" DockPanel.Dock="Right" FontFamily="{DynamicResource MonoFontFamily}" FontSize="11" FontWeight="SemiBold" Text="100%" />
+                                    <TextBlock Text="Volume" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" />
+                                </DockPanel>
+                                <Slider x:Name="VolSlider" Minimum="0" Maximum="400" Value="100" TickFrequency="25" Margin="0,0,0,5" ValueChanged="VolSlider_Changed" />
+                                <WrapPanel Margin="0,0,0,6">
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Mute" Margin="0,0,3,3" Tag="0" Click="VolPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="50%" Margin="0,0,3,3" Tag="50" Click="VolPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="100%" Margin="0,0,3,3" Tag="100" Click="VolPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="150%" Margin="0,0,3,3" Tag="150" Click="VolPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="200%" Margin="0,0,3,3" Tag="200" Click="VolPreset_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="300%" Margin="0,0,3,3" Tag="300" Click="VolPreset_Click" />
+                                </WrapPanel>
+                                <CheckBox x:Name="VolNormCheck" Content="Auto-normalize loudness (EBU R128)" FontSize="11" Margin="0,0,0,6" />
+                                <UniformGrid Columns="2" Margin="0,0,0,5">
+                                    <StackPanel Margin="0,0,3,0">
+                                        <TextBlock Text="Fade In (s)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <TextBox x:Name="FadeInBox" Style="{StaticResource RetroTextBox}" Text="0" />
+                                    </StackPanel>
+                                    <StackPanel Margin="3,0,0,0">
+                                        <TextBlock Text="Fade Out (s)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <TextBox x:Name="FadeOutBox" Style="{StaticResource RetroTextBox}" Text="0" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <CheckBox x:Name="ReverseCheck" Content="Reverse audio" FontSize="11" />
+                            </StackPanel>
+
+                            <!-- AUDIO JOIN / MIX -->
+                            <StackPanel x:Name="PanelAudioJoin" Visibility="Collapsed">
+                                <ComboBox x:Name="AudJoinModeCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,6">
+                                    <ComboBoxItem Content="Append / Join tracks" Tag="join" IsSelected="True" />
+                                    <ComboBoxItem Content="Mix / Layer together" Tag="mix" />
+                                </ComboBox>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroButton}" Content="Pick..." Margin="5,0,0,0" Click="PickExtraMedia_Click" />
+                                    <TextBox x:Name="AudExtraBox" Style="{StaticResource RetroTextBox}" IsReadOnly="True" FontSize="10.5" />
+                                </DockPanel>
+                                <UniformGrid Columns="2" Margin="0,0,0,5">
+                                    <StackPanel Margin="0,0,3,0">
+                                        <TextBlock Text="Base Vol (%)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <TextBox x:Name="AudOrigVolBox" Style="{StaticResource RetroTextBox}" Text="100" />
+                                    </StackPanel>
+                                    <StackPanel Margin="3,0,0,0">
+                                        <TextBlock Text="Added Vol (%)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <TextBox x:Name="AudAddVolBox" Style="{StaticResource RetroTextBox}" Text="100" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="Added track offset (s)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <TextBox x:Name="AudOffsetBox" Style="{StaticResource RetroTextBox}" Text="0" />
+                            </StackPanel>
+
+                            <!-- VIDEO SILENCE REMOVAL -->
+                            <StackPanel x:Name="PanelSilence" Visibility="Collapsed">
+                                <UniformGrid Columns="2" Margin="0,0,0,5">
+                                    <StackPanel Margin="0,0,3,0">
+                                        <TextBlock Text="Noise (dB)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <TextBox x:Name="SilNoiseBox" Style="{StaticResource RetroTextBox}" Text="-30" />
+                                    </StackPanel>
+                                    <StackPanel Margin="3,0,0,0">
+                                        <TextBlock Text="Min Gap (s)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <TextBox x:Name="SilMinBox" Style="{StaticResource RetroTextBox}" Text="0.5" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="Speech padding margin (s)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <TextBox x:Name="SilMarginBox" Style="{StaticResource RetroTextBox}" Text="0.15" Margin="0,0,0,4" />
+                                <TextBlock Text="Detects silent gaps &amp; stitches active speech cleanly. Raise dB (e.g. -25) for noisy rooms." FontSize="10" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <!-- CENSOR BOX (Video & Image) -->
+                            <StackPanel x:Name="PanelCensor" Visibility="Collapsed">
+                                <ComboBox x:Name="CensorModeCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,5">
+                                    <ComboBoxItem Content="Pixelate box" Tag="pixelate" IsSelected="True" />
+                                    <ComboBoxItem Content="Gaussian blur box" Tag="blur" />
+                                </ComboBox>
+                                <TextBlock Text="Strength (1–10)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <Slider x:Name="CensorStrengthSlider" Minimum="1" Maximum="10" Value="5" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,5" />
+                                <UniformGrid Columns="2" Margin="0,0,0,5">
+                                    <StackPanel Margin="0,0,3,3"><TextBlock Text="X %" FontSize="10"/><TextBox x:Name="CensorXBox" Style="{StaticResource RetroTextBox}" Text="25"/></StackPanel>
+                                    <StackPanel Margin="3,0,0,3"><TextBlock Text="Y %" FontSize="10"/><TextBox x:Name="CensorYBox" Style="{StaticResource RetroTextBox}" Text="25"/></StackPanel>
+                                    <StackPanel Margin="0,0,3,0"><TextBlock Text="Width %" FontSize="10"/><TextBox x:Name="CensorWBox" Style="{StaticResource RetroTextBox}" Text="30"/></StackPanel>
+                                    <StackPanel Margin="3,0,0,0"><TextBlock Text="Height %" FontSize="10"/><TextBox x:Name="CensorHBox" Style="{StaticResource RetroTextBox}" Text="20"/></StackPanel>
+                                </UniformGrid>
+                                <UniformGrid x:Name="CensorTimeGrid" Columns="2" Margin="0,0,0,4">
+                                    <StackPanel Margin="0,0,3,0"><TextBlock Text="From (s, opt)" FontSize="10"/><TextBox x:Name="CensorStartBox" Style="{StaticResource RetroTextBox}"/></StackPanel>
+                                    <StackPanel Margin="3,0,0,0"><TextBlock Text="Until (s, opt)" FontSize="10"/><TextBox x:Name="CensorEndBox" Style="{StaticResource RetroTextBox}"/></StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="Tip: for images, drag directly on the preview to draw the censor box." FontSize="10" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <!-- BURN-IN SUBTITLES (Video) -->
+                            <StackPanel x:Name="PanelSubtitles" Visibility="Collapsed">
+                                <TextBlock Text="Subtitle file (.srt / .vtt / .ass)" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroButton}" Content="Pick..." Margin="5,0,0,0" Click="PickExtraMedia_Click" />
+                                    <TextBox x:Name="SubFileBox" Style="{StaticResource RetroTextBox}" IsReadOnly="True" FontSize="10.5" />
+                                </DockPanel>
+                                <UniformGrid Columns="2">
+                                    <StackPanel Margin="0,0,3,0"><TextBlock Text="Font Size" FontSize="10.5"/><TextBox x:Name="SubFontSizeBox" Style="{StaticResource RetroTextBox}" Text="22"/></StackPanel>
+                                    <StackPanel Margin="3,0,0,0"><TextBlock Text="Bottom Margin" FontSize="10.5"/><TextBox x:Name="SubMarginBox" Style="{StaticResource RetroTextBox}" Text="24"/></StackPanel>
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <!-- VIDEO SNAPSHOT / GIF -->
+                            <StackPanel x:Name="PanelSnapshot" Visibility="Collapsed">
+                                <TextBlock Text="Frame timestamp (s or MM:SS)" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroRowActionButton}" Content="From player" Margin="5,0,0,0" Click="SetSnapTime_Click" />
+                                    <TextBox x:Name="SnapTimeBox" Style="{StaticResource RetroTextBox}" Text="00:00" FontFamily="{DynamicResource MonoFontFamily}" />
+                                </DockPanel>
+                            </StackPanel>
+
+                            <StackPanel x:Name="PanelGif" Visibility="Collapsed">
+                                <UniformGrid Columns="2" Margin="0,0,0,5">
+                                    <StackPanel Margin="0,0,3,0">
+                                        <TextBlock Text="Start" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <TextBox x:Name="GifStartBox" Style="{StaticResource RetroTextBox}" Text="0" FontFamily="{DynamicResource MonoFontFamily}" />
+                                    </StackPanel>
+                                    <StackPanel Margin="3,0,0,0">
+                                        <TextBlock Text="End" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <TextBox x:Name="GifEndBox" Style="{StaticResource RetroTextBox}" Text="4" FontFamily="{DynamicResource MonoFontFamily}" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <UniformGrid Columns="2">
+                                    <StackPanel Margin="0,0,3,0">
+                                        <TextBlock Text="FPS" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <TextBox x:Name="GifFpsBox" Style="{StaticResource RetroTextBox}" Text="12" />
+                                    </StackPanel>
+                                    <StackPanel Margin="3,0,0,0">
+                                        <TextBlock Text="Width (px)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <TextBox x:Name="GifWidthBox" Style="{StaticResource RetroTextBox}" Text="480" />
+                                    </StackPanel>
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <!-- IMAGE OPTIONS -->
+                            <StackPanel x:Name="PanelImgCrop" Visibility="Collapsed">
+                                <TextBlock Text="Aspect" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <ComboBox x:Name="ImgAspectCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,6" SelectionChanged="SubOption_Changed">
+                                    <ComboBoxItem Content="1:1 (Square)" Tag="1:1" IsSelected="True" />
+                                    <ComboBoxItem Content="16:9" Tag="16:9" />
+                                    <ComboBoxItem Content="9:16" Tag="9:16" />
+                                    <ComboBoxItem Content="4:5" Tag="4:5" />
+                                    <ComboBoxItem Content="4:3" Tag="4:3" />
+                                    <ComboBoxItem Content="3:2" Tag="3:2" />
+                                    <ComboBoxItem Content="Custom (%)" Tag="custom" />
+                                </ComboBox>
+                                <ComboBox x:Name="ImgAnchorCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,6">
+                                    <ComboBoxItem Content="Center" Tag="center" IsSelected="True" />
+                                    <ComboBoxItem Content="Top" Tag="top" />
+                                    <ComboBoxItem Content="Bottom" Tag="bottom" />
+                                    <ComboBoxItem Content="Left" Tag="left" />
+                                    <ComboBoxItem Content="Right" Tag="right" />
+                                </ComboBox>
+                                <UniformGrid x:Name="ImgCustomCropGrid" Columns="2" Visibility="Collapsed">
+                                    <StackPanel Margin="0,0,3,3"><TextBlock Text="X %" FontSize="10"/><TextBox x:Name="CropXBox" Style="{StaticResource RetroTextBox}" Text="10"/></StackPanel>
+                                    <StackPanel Margin="3,0,0,3"><TextBlock Text="Y %" FontSize="10"/><TextBox x:Name="CropYBox" Style="{StaticResource RetroTextBox}" Text="10"/></StackPanel>
+                                    <StackPanel Margin="0,0,3,0"><TextBlock Text="Width %" FontSize="10"/><TextBox x:Name="CropWBox" Style="{StaticResource RetroTextBox}" Text="80"/></StackPanel>
+                                    <StackPanel Margin="3,0,0,0"><TextBlock Text="Height %" FontSize="10"/><TextBox x:Name="CropHBox" Style="{StaticResource RetroTextBox}" Text="80"/></StackPanel>
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <StackPanel x:Name="PanelImgResize" Visibility="Collapsed">
+                                <UniformGrid Columns="2" Margin="0,0,0,5">
+                                    <StackPanel Margin="0,0,3,0"><TextBlock Text="Width (px)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}"/><TextBox x:Name="ImgWBox" Style="{StaticResource RetroTextBox}" Text="0"/></StackPanel>
+                                    <StackPanel Margin="3,0,0,0"><TextBlock Text="Height (px)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}"/><TextBox x:Name="ImgHBox" Style="{StaticResource RetroTextBox}" Text="0"/></StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="Or scale (%)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <TextBox x:Name="ImgScaleBox" Style="{StaticResource RetroTextBox}" Text="50" Margin="0,0,0,5" />
+                                <CheckBox x:Name="ImgKeepAspectCheck" Content="Keep aspect ratio" IsChecked="True" FontSize="11" />
+                            </StackPanel>
+
+                            <StackPanel x:Name="PanelImgRotate" Visibility="Collapsed">
+                                <TextBlock Text="Rotate angle (° CW)" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <TextBox x:Name="ImgAngleBox" Style="{StaticResource RetroTextBox}" Text="90" Margin="0,0,0,5" />
+                                <WrapPanel Margin="0,0,0,5">
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="90°" Tag="90" Margin="0,0,3,0" Click="ImgAngle_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="180°" Tag="180" Margin="0,0,3,0" Click="ImgAngle_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="270°" Tag="270" Click="ImgAngle_Click" />
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox x:Name="ImgFlipHCheck" Content="Flip H" Margin="0,0,12,0" FontSize="11" />
+                                    <CheckBox x:Name="ImgFlipVCheck" Content="Flip V" FontSize="11" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel x:Name="PanelImgAdjust" Visibility="Collapsed">
+                                <TextBlock Text="Brightness (1.0 = normal)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <Slider x:Name="ImgBrightSlider" Minimum="0.2" Maximum="2.0" Value="1.0" Margin="0,0,0,4" />
+                                <TextBlock Text="Contrast" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <Slider x:Name="ImgContrastSlider" Minimum="0.2" Maximum="2.2" Value="1.0" Margin="0,0,0,4" />
+                                <TextBlock Text="Saturation" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <Slider x:Name="ImgSatSlider" Minimum="0" Maximum="2.2" Value="1.0" Margin="0,0,0,4" />
+                                <TextBlock Text="Sharpness" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <Slider x:Name="ImgSharpSlider" Minimum="0" Maximum="2.5" Value="1.0" Margin="0,0,0,4" />
+                                <TextBlock Text="Blur radius (0 = off)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <Slider x:Name="ImgBlurSlider" Minimum="0" Maximum="10" Value="0" Margin="0,0,0,5" />
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox x:Name="ImgGrayCheck" Content="Grayscale" Margin="0,0,12,0" FontSize="11" />
+                                    <CheckBox x:Name="ImgInvertCheck" Content="Invert" FontSize="11" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel x:Name="PanelImgOverlay" Visibility="Collapsed">
+                                <TextBlock Text="Watermark text" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <TextBox x:Name="ImgWmTextBox" Style="{StaticResource RetroTextBox}" Margin="0,0,0,5" />
+                                <TextBlock Text="Or overlay image / signature (overrides text)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                <DockPanel Margin="0,0,0,4">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource RetroButton}" Content="Pick..." Margin="5,0,0,0" Click="PickExtraMedia_Click" />
+                                    <TextBox x:Name="ImgOvBox" Style="{StaticResource RetroTextBox}" IsReadOnly="True" FontSize="10.5" />
+                                </DockPanel>
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Extract Signature with Extrak…" Margin="0,0,0,6" Click="ExtractSigFromExtrak_Click" />
+                                <ComboBox x:Name="ImgOvPosCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,5">
+                                    <ComboBoxItem Content="Bottom Right" Tag="bottom-right" IsSelected="True" />
+                                    <ComboBoxItem Content="Bottom Left" Tag="bottom-left" />
+                                    <ComboBoxItem Content="Top Right" Tag="top-right" />
+                                    <ComboBoxItem Content="Top Left" Tag="top-left" />
+                                    <ComboBoxItem Content="Center" Tag="center" />
+                                </ComboBox>
+                                <TextBlock Text="Opacity (%)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <TextBox x:Name="ImgOvOpacityBox" Style="{StaticResource RetroTextBox}" Text="80" />
+                            </StackPanel>
+
+                            <!-- PDF OPTIONS -->
+                            <StackPanel x:Name="PanelPdf" Visibility="Collapsed">
+                                <StackPanel x:Name="PdfPagesRow" Margin="0,0,0,6">
+                                    <TextBlock x:Name="PdfPagesLabel" Text="Pages (e.g. 1-3, 5)" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <TextBox x:Name="PdfPagesBox" Style="{StaticResource RetroTextBox}" Text="1" FontFamily="{DynamicResource MonoFontFamily}" />
+                                </StackPanel>
+                                <StackPanel x:Name="PdfChunkRow" Visibility="Collapsed" Margin="0,0,0,6">
+                                    <TextBlock Text="Pages per PDF" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <TextBox x:Name="PdfChunkBox" Style="{StaticResource RetroTextBox}" Text="1" FontFamily="{DynamicResource MonoFontFamily}" />
+                                </StackPanel>
+                                <StackPanel x:Name="PdfRotateRow" Visibility="Collapsed" Margin="0,0,0,6">
+                                    <TextBlock Text="Rotate angle" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <ComboBox x:Name="PdfRotateCombo" Style="{StaticResource RetroComboBox}">
+                                        <ComboBoxItem Content="90° CW" Tag="90" IsSelected="True" />
+                                        <ComboBoxItem Content="180°" Tag="180" />
+                                        <ComboBoxItem Content="270° CW" Tag="270" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel x:Name="PdfInsertRow" Visibility="Collapsed" Margin="0,0,0,6">
+                                    <TextBlock Text="PDF file to insert" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <DockPanel Margin="0,0,0,5">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource RetroButton}" Content="Pick..." Margin="5,0,0,0" Click="PickExtraMedia_Click" />
+                                        <TextBox x:Name="PdfInsertBox" Style="{StaticResource RetroTextBox}" IsReadOnly="True" FontSize="10.5" />
+                                    </DockPanel>
+                                    <TextBlock Text="Insert at page ('end' or 1-based)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                    <TextBox x:Name="PdfInsertPosBox" Style="{StaticResource RetroTextBox}" Text="end" />
+                                </StackPanel>
+                                <StackPanel x:Name="PdfStampRow" Visibility="Collapsed">
+                                    <TextBlock Text="Watermark text (optional)" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <TextBox x:Name="PdfWmBox" Style="{StaticResource RetroTextBox}" Margin="0,0,0,5" />
+                                    <CheckBox x:Name="PdfPageNumsCheck" Content="Add page numbers footer" IsChecked="True" FontSize="11" />
+                                </StackPanel>
+                                <StackPanel x:Name="PdfSigRow" Visibility="Collapsed">
+                                    <TextBlock Text="Signature PNG (transparent)" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <DockPanel Margin="0,0,0,4">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource RetroButton}" Content="Pick PNG…" Margin="5,0,0,0" Click="PickExtraMedia_Click" />
+                                        <TextBox x:Name="PdfSigPathBox" Style="{StaticResource RetroTextBox}" IsReadOnly="True" FontSize="10.5" />
+                                    </DockPanel>
+                                    <Button Style="{StaticResource RetroPrimaryButton}" Content="Extract Signature with Extrak…" Padding="8,3" Margin="0,0,0,6" Click="ExtractSigFromExtrak_Click" />
+                                    <TextBlock Text="Or pick from My Signatures" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <ComboBox x:Name="MySigsCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,6" SelectionChanged="MySigsCombo_Changed" />
+                                    <DockPanel Margin="0,0,0,5">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource RetroRowActionButton}" Content="Current" Margin="4,0,0,0" Click="PdfUseCurrentPage_Click" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource RetroRowActionButton}" Content="Last" Margin="4,0,0,0" Click="PdfUseLastPage_Click" />
+                                        <TextBox x:Name="PdfSigPagesBox" Style="{StaticResource RetroTextBox}" Text="last" FontFamily="{DynamicResource MonoFontFamily}" ToolTip="1, last, all, or 1-3" />
+                                    </DockPanel>
+                                    <UniformGrid Columns="3" Margin="0,0,0,4">
+                                        <StackPanel Margin="0,0,2,0"><TextBlock Text="Center X%" FontSize="9.5"/><TextBox x:Name="PdfSigXBox" Style="{StaticResource RetroTextBox}" Text="75"/></StackPanel>
+                                        <StackPanel Margin="2,0,2,0"><TextBlock Text="Center Y%" FontSize="9.5"/><TextBox x:Name="PdfSigYBox" Style="{StaticResource RetroTextBox}" Text="82"/></StackPanel>
+                                        <StackPanel Margin="2,0,0,0"><TextBlock Text="Width %" FontSize="9.5"/><TextBox x:Name="PdfSigWBox" Style="{StaticResource RetroTextBox}" Text="24"/></StackPanel>
+                                    </UniformGrid>
+                                    <TextBlock Text="Click anywhere on the PDF preview to place the signature." FontSize="10" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel x:Name="PdfProtectRow" Visibility="Collapsed">
+                                    <ComboBox x:Name="PdfProtectModeCombo" Style="{StaticResource RetroComboBox}" Margin="0,0,0,6">
+                                        <ComboBoxItem Content="Lock PDF (AES-256 password)" Tag="lock" IsSelected="True" />
+                                        <ComboBoxItem Content="Unlock PDF (remove password)" Tag="unlock" />
+                                    </ComboBox>
+                                    <TextBlock Text="Password" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,2" />
+                                    <TextBox x:Name="PdfPasswordBox" Style="{StaticResource RetroTextBox}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- TEXT TOOLS -->
+                            <StackPanel x:Name="PanelTextTools" Visibility="Collapsed">
+                                <TextBlock Text="Find" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <TextBox x:Name="TxtFindBox" Style="{StaticResource RetroTextBox}" Margin="0,0,0,4" />
+                                <TextBlock Text="Replace with" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" />
+                                <TextBox x:Name="TxtReplaceBox" Style="{StaticResource RetroTextBox}" Margin="0,0,0,4" />
+                                <CheckBox x:Name="TxtRegexCheck" Content="Use Regex" FontSize="11" Margin="0,0,0,5" />
+                                <Button Style="{StaticResource RetroButton}" Content="Replace All" Margin="0,0,0,8" Click="TxtReplace_Click" />
+                                <TextBlock Text="QUICK TRANSFORMS" FontFamily="{DynamicResource MonoFontFamily}" FontSize="9" Foreground="{DynamicResource InkMutedBrush}" Margin="0,0,0,4" />
+                                <WrapPanel Margin="0,0,0,8">
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Pretty JSON" Margin="0,0,3,3" Tag="pretty-json" Click="TxtTransform_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Minify JSON" Margin="0,0,3,3" Tag="min-json" Click="TxtTransform_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Sort Lines" Margin="0,0,3,3" Tag="sort" Click="TxtTransform_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Dedupe" Margin="0,0,3,3" Tag="dedupe" Click="TxtTransform_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Trim Lines" Margin="0,0,3,3" Tag="trim" Click="TxtTransform_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="UPPER" Margin="0,0,3,3" Tag="upper" Click="TxtTransform_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="lower" Margin="0,0,3,3" Tag="lower" Click="TxtTransform_Click" />
+                                    <Button Style="{StaticResource RetroRowActionButton}" Content="Title" Margin="0,0,3,3" Tag="title" Click="TxtTransform_Click" />
+                                </WrapPanel>
+                                <UniformGrid Columns="2">
+                                    <Button Style="{StaticResource RetroPrimaryButton}" Content="Save" Margin="0,0,3,0" Click="TxtSave_Click" />
+                                    <Button Style="{StaticResource RetroButton}" Content="Save As…" Margin="3,0,0,0" Click="TxtSaveAs_Click" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
+
+            <!-- Right Column: Lightweight Native Preview -->
+            <Border Grid.Column="2" Style="{StaticResource RetroSunkenSurface}" Background="{DynamicResource SurfaceBrush}">
+                <Grid>
+                    <!-- Empty State -->
+                    <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
+                        <Image Source="../Assets/edit.ico" Width="48" Height="48" RenderOptions.BitmapScalingMode="NearestNeighbor" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                        <TextBlock Text="Drop anything to edit offline" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource InkPrimaryBrush}" />
+                        <TextBlock Text="Video &amp; Audio: trim/snip, split, chop sections, speed (0.25x–4x), reframe, add media/overlay/audio, volume &amp; fades. Images: crop, resize, rotate, adjust, watermark. PDF: extract, delete, split, rotate, reorder, insert, stamp. Text: inline editor." FontSize="11.5" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="440" Margin="0,4,0,10" Foreground="{DynamicResource InkMutedBrush}" />
+                        <Button Style="{StaticResource RetroButton}" Content="Browse File..." HorizontalAlignment="Center" Padding="14,4" Click="OpenFile_Click" />
+                    </StackPanel>
+
+                    <!-- Video / Audio Player Preview -->
+                    <DockPanel x:Name="MediaPreviewPanel" Visibility="Collapsed">
+                        <Border DockPanel.Dock="Bottom" Padding="8,6" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,1,0,0">
+                            <StackPanel>
+                                <!-- Visual Timeline Range Strip (In/Out handles, red chop zones, split ticks) -->
+                                <Border Height="26" Margin="0,0,0,4" Background="#23211E" BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1" ClipToBounds="True">
+                                    <Canvas x:Name="TimelineCanvas" Background="Transparent" Cursor="Hand"
+                                            SizeChanged="TimelineCanvas_SizeChanged"
+                                            MouseLeftButtonDown="Timeline_MouseDown"
+                                            MouseMove="Timeline_MouseMove"
+                                            MouseLeftButtonUp="Timeline_MouseUp" />
+                                </Border>
+                                <Slider x:Name="MediaSeekSlider" Minimum="0" Maximum="100" Value="0" Margin="0,0,0,5" PreviewMouseLeftButtonDown="Seek_MouseDown" PreviewMouseLeftButtonUp="Seek_MouseUp" ValueChanged="Seek_Changed" />
+                                <DockPanel>
+                                    <TextBlock x:Name="MediaTimeText" DockPanel.Dock="Right" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" VerticalAlignment="Center" Text="00:00.0 / 00:00.0" Foreground="{DynamicResource InkMutedBrush}" />
+                                    <WrapPanel VerticalAlignment="Center">
+                                        <Button x:Name="PlayPauseBtn" Style="{StaticResource RetroRowActionButton}" Content="Play" Width="52" Margin="0,0,4,0" Click="PlayPause_Click" />
+                                        <Button Style="{StaticResource RetroRowActionButton}" Content="Stop" Margin="0,0,8,0" Click="StopMedia_Click" />
+                                        <Button Style="{StaticResource RetroRowActionButton}" Content="[ Set Start" Margin="0,0,3,0" Click="SetTrimStart_Click" />
+                                        <Button Style="{StaticResource RetroRowActionButton}" Content="Set End ]" Margin="0,0,3,0" Click="SetTrimEnd_Click" />
+                                        <Button Style="{StaticResource RetroRowActionButton}" Content="+ Mark" Click="AddSplitMark_Click" />
+                                    </WrapPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <Grid Background="#161616">
+                            <TextBlock x:Name="AudioOnlyBanner" Visibility="Collapsed" Text="Audio Track Preview" FontFamily="{DynamicResource MonoFontFamily}" FontSize="14" Foreground="#DADADA" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Stop" ScrubbingEnabled="True" MediaOpened="Player_MediaOpened" MediaEnded="Player_MediaEnded" />
+                        </Grid>
+                    </DockPanel>
+
+                    <!-- Image Preview -->
+                    <DockPanel x:Name="ImagePreviewPanel" Visibility="Collapsed">
+                        <Border DockPanel.Dock="Top" Padding="6,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="ImgViewOriginal" Style="{StaticResource RetroFilterChip}" Content="Original" IsChecked="True" Checked="ImgPreviewToggle_Changed" />
+                                <RadioButton x:Name="ImgViewEdited" Style="{StaticResource RetroFilterChip}" Content="Edited Result" Checked="ImgPreviewToggle_Changed" />
+                            </StackPanel>
+                        </Border>
+                        <Border Margin="8" Background="{StaticResource CheckerBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1">
+                            <Grid x:Name="ImgPreviewHost" Background="Transparent" ClipToBounds="True"
+                                  MouseLeftButtonDown="ImgBox_MouseDown" MouseMove="ImgBox_MouseMove" MouseLeftButtonUp="ImgBox_MouseUp">
+                                <Image x:Name="ImgPreview" Stretch="Uniform" />
+                                <Canvas x:Name="ImgOverlayCanvas" IsHitTestVisible="False">
+                                    <Rectangle x:Name="ImgCensorRect" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" StrokeDashArray="4 2" Fill="#44C0392B" Visibility="Collapsed" />
+                                </Canvas>
+                            </Grid>
+                        </Border>
+                    </DockPanel>
+
+                    <!-- PDF Preview -->
+                    <DockPanel x:Name="PdfPreviewPanel" Visibility="Collapsed">
+                        <Border DockPanel.Dock="Top" Padding="6,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="&lt; Prev" Margin="0,0,6,0" Click="PdfPrev_Click" />
+                                <TextBlock x:Name="PdfPageText" FontFamily="{DynamicResource MonoFontFamily}" FontSize="11" VerticalAlignment="Center" Text="Page 1 / 1" Margin="0,0,6,0" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Next &gt;" Click="PdfNext_Click" />
+                            </StackPanel>
+                        </Border>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <Grid Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top" MouseLeftButtonDown="PdfPreview_MouseDown" Cursor="Cross">
+                                <Image x:Name="PdfPreviewImg" Stretch="None" />
+                                <Canvas x:Name="PdfMarkerCanvas" IsHitTestVisible="False">
+                                    <Border x:Name="PdfSigMarker" Visibility="Collapsed" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" Background="#338B3A2B">
+                                        <TextBlock Text="SIGN" FontFamily="{DynamicResource MonoFontFamily}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Canvas>
+                            </Grid>
+                        </ScrollViewer>
+                    </DockPanel>
+
+                    <!-- Text Editor -->
+                    <DockPanel x:Name="TextEditorPanel" Visibility="Collapsed">
+                        <Border DockPanel.Dock="Bottom" Padding="8,4" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,1,0,0">
+                            <TextBlock x:Name="TxtStatsText" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" Text="0 lines · 0 words · 0 chars" />
+                        </Border>
+                        <TextBox x:Name="TxtEditorBox" Style="{StaticResource RetroTextBox}" FontFamily="{DynamicResource MonoFontFamily}" FontSize="12" AcceptsReturn="True" AcceptsTab="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" BorderThickness="0" Padding="8" TextChanged="TxtEditor_Changed" />
+                    </DockPanel>
+
+                    <!-- Live Custom Slate Preview -->
+                    <Grid x:Name="SlatePreviewPanel" Visibility="Collapsed" Background="{DynamicResource SurfaceAltBrush}" SizeChanged="SlatePreviewHost_SizeChanged">
+                        <Border Margin="14" Background="{StaticResource CheckerBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1">
+                            <Border x:Name="SlatePreviewBox" Width="220" Height="294" Background="#DB1514" ClipToBounds="True">
+                                <Grid>
+                                    <Image x:Name="SlatePreviewImg" Stretch="Uniform" Visibility="Collapsed" />
+                                    <TextBlock x:Name="SlatePreviewMediaBadge" Visibility="Collapsed" FontFamily="{DynamicResource MonoFontFamily}" FontSize="12" FontWeight="SemiBold" Foreground="White" Background="#88000000" Padding="8,4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="SlatePreviewTitleLabel" Visibility="Collapsed" FontSize="13" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="8,0,8,14" TextWrapping="Wrap" TextAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </Border>
+                        <TextBlock x:Name="SlatePreviewDimText" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10,6" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,49 @@
+<Window x:Class="Utility.Views.ScreenSnipWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Cursor="Cross"
+        KeyDown="Overlay_KeyDown"
+        MouseLeftButtonDown="Overlay_MouseLeftButtonDown"
+        MouseMove="Overlay_MouseMove"
+        MouseLeftButtonUp="Overlay_MouseLeftButtonUp"
+        MouseRightButtonDown="Overlay_MouseRightButtonDown">
+    <Canvas x:Name="RootCanvas" Background="Black">
+        <Image x:Name="ScreenImage" Stretch="Fill" IsHitTestVisible="False" />
+
+        <!-- Dark scrim for Region snip mode -->
+        <Rectangle x:Name="ScrimRect" Fill="#70000000" IsHitTestVisible="False" />
+
+        <!-- Clear selected rectangle cutout preview -->
+        <Rectangle x:Name="SelectionRect" Stroke="#FFD54F" StrokeThickness="2" Visibility="Collapsed" IsHitTestVisible="False" />
+        <Border x:Name="SizeBadge" Background="#E0141414" BorderBrush="#FFD54F" BorderThickness="1" Padding="5,2" Visibility="Collapsed" IsHitTestVisible="False">
+            <TextBlock x:Name="SizeBadgeText" FontFamily="Consolas" FontSize="11" Foreground="White" />
+        </Border>
+
+        <!-- Instruction pill -->
+        <Border x:Name="HintPill" Canvas.Top="14" Background="#E6141414" BorderBrush="#FFD54F" BorderThickness="1" Padding="10,4" IsHitTestVisible="False">
+            <TextBlock x:Name="HintPillText" Text="Drag to select area · Right-click or Esc to cancel" FontFamily="Segoe UI" FontSize="12" FontWeight="SemiBold" Foreground="White" />
+        </Border>
+
+        <!-- Eyedropper Magnifier Card -->
+        <Border x:Name="LoupeCard" Visibility="Collapsed" Background="#F0181818" BorderBrush="#FFFFFF" BorderThickness="1" Padding="5" IsHitTestVisible="False">
+            <StackPanel>
+                <Grid Width="99" Height="99">
+                    <Image x:Name="LoupeImage" Width="99" Height="99" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                    <Rectangle Width="11" Height="11" Stroke="#FFD54F" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+                <DockPanel Margin="0,5,0,0">
+                    <Border x:Name="LoupeSwatch" DockPanel.Dock="Left" Width="22" Height="22" BorderBrush="White" BorderThickness="1" Margin="0,0,6,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="LoupeHexText" FontFamily="Consolas" FontSize="11" FontWeight="Bold" Foreground="White" Text="#000000" />
+                        <TextBlock x:Name="LoupeRgbText" FontFamily="Consolas" FontSize="9.5" Foreground="#D0D0D0" Text="0, 0, 0" />
+                    </StackPanel>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </Canvas>
+</Window>

@@ -1,0 +1,190 @@
+<UserControl x:Class="Utility.Controls.GrappostPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Margin="0,0,0,3" Padding="8" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="1">
+            <StackPanel>
+                <DockPanel x:Name="SingleUrlRow" Margin="0,0,0,6">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0">
+                        <Button Style="{StaticResource RetroButton}" Content="Paste" Margin="0,0,4,0" Click="Paste_Click" />
+                        <Button Style="{StaticResource RetroButton}" Content="Batch" Margin="0,0,4,0" Click="BatchToggle_Click" />
+                        <Button x:Name="InspectButton" Style="{StaticResource RetroButton}" Content="Inspect" Margin="0,0,4,0" Click="Inspect_Click" />
+                        <Button Style="{StaticResource RetroPrimaryButton}" Content="Download" Padding="14,3" Click="Download_Click" />
+                    </StackPanel>
+                    <Grid>
+                        <TextBox x:Name="UrlTextBox" Style="{StaticResource RetroTextBox}" FontFamily="{DynamicResource MonoFontFamily}" Padding="6,4,92,4" VerticalContentAlignment="Center" TextChanged="Url_TextChanged" KeyDown="Url_KeyDown" />
+                        <Border x:Name="PlatformBadge" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" Padding="6,1" Background="{DynamicResource SelectionBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1" IsHitTestVisible="False">
+                            <TextBlock x:Name="PlatformBadgeText" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" />
+                        </Border>
+                    </Grid>
+                </DockPanel>
+
+                <Grid x:Name="BatchUrlRow" Visibility="Collapsed" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="BatchTextBox" Style="{StaticResource RetroTextBox}" FontFamily="{DynamicResource MonoFontFamily}" FontSize="11.5" Height="74" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+                    <StackPanel Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Top">
+                        <Button Style="{StaticResource RetroPrimaryButton}" Content="Queue All" Padding="14,3" Margin="0,0,0,4" Click="Download_Click" />
+                        <Button Style="{StaticResource RetroButton}" Content="Single URL" Click="BatchToggle_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <WrapPanel VerticalAlignment="Center">
+                    <TextBlock Text="Mode:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                    <ComboBox x:Name="ModeCombo" Style="{StaticResource RetroComboBox}" Width="154" Margin="0,0,10,0" SelectionChanged="Mode_Changed">
+                        <ComboBoxItem Content="Video" Tag="video" IsSelected="True" />
+                        <ComboBoxItem Content="All post media" Tag="post" />
+                        <ComboBoxItem Content="Audio only" Tag="audio" />
+                        <ComboBoxItem Content="Transcript / Subs" Tag="transcript" />
+                    </ComboBox>
+                    <StackPanel x:Name="VideoOpts" Orientation="Horizontal">
+                        <TextBlock Text="Quality:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                        <ComboBox x:Name="QualityCombo" Style="{StaticResource RetroComboBox}" Width="98" Margin="0,0,10,0">
+                            <ComboBoxItem Content="Best" Tag="best" IsSelected="True" />
+                            <ComboBoxItem Content="2160p" Tag="2160" />
+                            <ComboBoxItem Content="1440p" Tag="1440" />
+                            <ComboBoxItem Content="1080p" Tag="1080" />
+                            <ComboBoxItem Content="720p" Tag="720" />
+                            <ComboBoxItem Content="480p" Tag="480" />
+                            <ComboBoxItem Content="360p" Tag="360" />
+                            <ComboBoxItem Content="240p" Tag="240" />
+                            <ComboBoxItem Content="144p" Tag="144" />
+                            <ComboBoxItem Content="Lowest" Tag="worst" />
+                        </ComboBox>
+                        <TextBlock Text="Format:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                        <ComboBox x:Name="ContainerCombo" Style="{StaticResource RetroComboBox}" Width="72" Margin="0,0,12,0">
+                            <ComboBoxItem Content="MP4" Tag="mp4" IsSelected="True" />
+                            <ComboBoxItem Content="MKV" Tag="mkv" />
+                            <ComboBoxItem Content="WebM" Tag="webm" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel x:Name="AudioOpts" Orientation="Horizontal" Visibility="Collapsed">
+                        <TextBlock Text="Audio:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                        <ComboBox x:Name="AudioCombo" Style="{StaticResource RetroComboBox}" Width="84" Margin="0,0,12,0">
+                            <ComboBoxItem Content="MP3" Tag="mp3" IsSelected="True" />
+                            <ComboBoxItem Content="M4A" Tag="m4a" />
+                            <ComboBoxItem Content="FLAC" Tag="flac" />
+                            <ComboBoxItem Content="WAV" Tag="wav" />
+                            <ComboBoxItem Content="Opus" Tag="opus" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel x:Name="TranscriptOpts" Orientation="Horizontal" Visibility="Collapsed">
+                        <TextBlock Text="Save:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                        <ComboBox x:Name="TranscriptFormatCombo" Style="{StaticResource RetroComboBox}" Width="96" Margin="0,0,8,0">
+                            <ComboBoxItem Content="Clean TXT" Tag="txt" IsSelected="True" />
+                            <ComboBoxItem Content="SRT / VTT" Tag="srt" />
+                            <ComboBoxItem Content="Both" Tag="both" />
+                        </ComboBox>
+                        <TextBlock Text="Lang:" VerticalAlignment="Center" Margin="0,0,4,0" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" />
+                        <ComboBox x:Name="TranscriptLangCombo" Style="{StaticResource RetroComboBox}" Width="104" Margin="0,0,10,0">
+                            <ComboBoxItem Content="Auto (en/id)" Tag="auto" IsSelected="True" />
+                            <ComboBoxItem Content="English" Tag="en" />
+                            <ComboBoxItem Content="Indonesian" Tag="id" />
+                            <ComboBoxItem Content="Japanese" Tag="ja" />
+                            <ComboBoxItem Content="All" Tag="all" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel x:Name="ClipOpts" Orientation="Horizontal" Margin="0,0,10,0">
+                        <TextBlock Text="Clip:" VerticalAlignment="Center" Margin="0,0,3,0" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" />
+                        <TextBox x:Name="ClipStartBox" Style="{StaticResource RetroTextBox}" Width="46" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" ToolTip="Optional start time (e.g. 02:15)" />
+                        <TextBlock Text="–" VerticalAlignment="Center" Margin="3,0" Foreground="{DynamicResource InkMutedBrush}" />
+                        <TextBox x:Name="ClipEndBox" Style="{StaticResource RetroTextBox}" Width="46" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" ToolTip="Optional end time (e.g. 03:00)" />
+                    </StackPanel>
+                    <CheckBox x:Name="SubtitlesCheck" Content="Subtitles" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <CheckBox x:Name="MetadataCheck" Content="Metadata" IsChecked="True" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <CheckBox x:Name="PlaylistCheck" Content="Playlist" VerticalAlignment="Center" Margin="0,0,4,0" Checked="Playlist_Changed" Unchecked="Playlist_Changed" />
+                    <TextBox x:Name="PlaylistRangeBox" Style="{StaticResource RetroTextBox}" Width="56" Visibility="Collapsed" Margin="0,0,10,0" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" ToolTip="Playlist range (e.g. 1-5 or 1,3,5)" />
+                    <Button Style="{StaticResource RetroRowActionButton}" Content="Open Save Folder" Click="OpenFolder_Click" />
+                </WrapPanel>
+
+                <Border x:Name="ErrorStrip" Visibility="Collapsed" Margin="0,6,0,0" Padding="7,4" Background="{DynamicResource OverdueSurfaceBrush}" BorderBrush="{DynamicResource OverdueTextBrush}" BorderThickness="1">
+                    <TextBlock x:Name="ErrorStripText" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource OverdueTextBrush}" />
+                </Border>
+                <Border x:Name="PreviewStrip" Visibility="Collapsed" Margin="0,6,0,0" Padding="7,5" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                            <Button Style="{StaticResource RetroPrimaryButton}" Content="Download Post" Padding="10,2" Margin="0,0,4,0" Click="DownloadPreview_Click" />
+                            <Button Style="{StaticResource RetroRowActionButton}" Content="Dismiss" Click="DismissPreview_Click" />
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="PreviewTitle" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource InkPrimaryBrush}" />
+                            <TextBlock x:Name="PreviewMeta" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource RetroSunkenSurface}">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="8,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource RetroRowActionButton}" Content="Clear Completed" Click="ClearCompleted_Click" />
+                        <TextBlock x:Name="CountText" Text="0 downloads" FontSize="11.5" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                    </DockPanel>
+                </Border>
+                <Grid>
+                    <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
+                        <Image Source="../Assets/grappost.ico" Width="48" Height="48" RenderOptions.BitmapScalingMode="NearestNeighbor" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                        <TextBlock Text="Paste a URL from almost any site" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource InkPrimaryBrush}" />
+                        <TextBlock Text="YouTube · Instagram · Twitter/X · TikTok · Reddit · Facebook · Threads · Pinterest · Twitch · SoundCloud · Bilibili · Vimeo · Dailymotion · Bluesky · Tumblr · Imgur · Pixiv + 1,000 sites" FontSize="11" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="560" HorizontalAlignment="Center" Margin="0,4,0,0" Foreground="{DynamicResource InkMutedBrush}" />
+                    </StackPanel>
+                    <ListBox x:Name="DownloadsListBox" Visibility="Collapsed" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource RetroLedgerItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="8,6">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" MinWidth="76" Padding="5,2" Margin="0,0,8,0" VerticalAlignment="Center" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1">
+                                            <TextBlock Text="{Binding PlatformLabel}" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource InkPrimaryBrush}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Url}" Foreground="{DynamicResource InkPrimaryBrush}" />
+                                            <TextBlock Text="{Binding MetaText}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource InkMutedBrush}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Status}" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource RetroRowActionButton}" Content="Cancel" Margin="0,0,4,0" Visibility="{Binding RunningVisibility}" Tag="{Binding}" Click="Cancel_Click" />
+                                            <Button Style="{StaticResource RetroRowActionButton}" Content="Open" Margin="0,0,4,0" Visibility="{Binding DoneVisibility}" Tag="{Binding}" Click="Open_Click" />
+                                            <Button Style="{StaticResource RetroRowActionButton}" Content="Folder" Margin="0,0,4,0" Visibility="{Binding DoneVisibility}" Tag="{Binding}" Click="Reveal_Click" />
+                                            <Button Style="{StaticResource RetroRowActionButton}" Content="Retry" Margin="0,0,4,0" Visibility="{Binding RetryVisibility}" Tag="{Binding}" Click="Retry_Click" />
+                                            <Button Style="{StaticResource RetroRowActionButton}" Content="×" Width="22" Padding="0" Tag="{Binding}" Click="Remove_Click" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Grid.Row="1" Margin="0,5,0,0" Visibility="{Binding RunningVisibility}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ProgressBar Style="{StaticResource RetroProgressBar}" Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding StageText}" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                                    </Grid>
+                                    <Border Grid.Row="2" Margin="0,4,0,0" Padding="6,3" Background="{DynamicResource OverdueSurfaceBrush}" BorderBrush="{DynamicResource OverdueTextBrush}" BorderThickness="1" Visibility="{Binding ErrorVisibility}">
+                                        <TextBlock Text="{Binding ErrorMessage}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource OverdueTextBrush}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

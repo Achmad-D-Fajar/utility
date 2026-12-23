@@ -1,0 +1,11 @@
+pillow
+pillow-heif
+pymupdf
+numpy
+scipy
+zxing-cpp
+faster-whisper
+imageio-ffmpeg
+python-docx
+python-pptx
+openpyxl

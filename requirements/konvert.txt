@@ -1,0 +1,15 @@
+pillow
+pillow-heif
+pymupdf
+img2pdf
+python-docx
+python-pptx
+openpyxl
+pandas
+reportlab
+beautifulsoup4
+lxml
+markdown-it-py
+PyYAML
+imageio-ffmpeg
+pywin32
