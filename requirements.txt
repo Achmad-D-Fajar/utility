@@ -4,3 +4,4 @@
 -r requirements/kompress.txt
 -r requirements/edit.txt
 -r requirements/extrak.txt
+-r requirements/qode.txt

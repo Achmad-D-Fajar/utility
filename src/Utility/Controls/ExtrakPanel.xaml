@@ -242,6 +242,7 @@
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
                                                 <Button Style="{StaticResource RetroRowActionButton}" Content="Copy" Margin="0,0,4,0" Tag="{Binding Text}" Click="CopyQrText_Click" />
+                                                <Button Style="{StaticResource RetroRowActionButton}" Content="Re-style" Margin="0,0,4,0" Tag="{Binding Text}" ToolTip="Customize this QR code in Qode" Click="RestyleQrInQode_Click" />
                                                 <Button Style="{StaticResource RetroRowActionButton}" Content="Open" Visibility="{Binding OpenVisibility}" Tag="{Binding Text}" Click="OpenQrUrl_Click" />
                                             </StackPanel>
                                             <StackPanel>

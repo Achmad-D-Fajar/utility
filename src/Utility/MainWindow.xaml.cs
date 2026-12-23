@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly KompressPanel _kompressPanel;
     private readonly EditPanel _editPanel;
     private readonly ExtrakPanel _extrakPanel;
+    private readonly QodePanel _qodePanel;
     private JsonDocument? _lastHealth;
     private bool _allowRealClose;
 
@@ -46,6 +47,7 @@ public partial class MainWindow : Window
         TabKompress.Visibility = _profile.IsEnabled("kompress") ? Visibility.Visible : Visibility.Collapsed;
         TabEdit.Visibility = _profile.IsEnabled("edit") ? Visibility.Visible : Visibility.Collapsed;
         TabExtrak.Visibility = _profile.IsEnabled("extrak") ? Visibility.Visible : Visibility.Collapsed;
+        TabQode.Visibility = _profile.IsEnabled("qode") ? Visibility.Visible : Visibility.Collapsed;
 
         if (_profile.IsStandaloneSingleApp)
         {
@@ -81,6 +83,7 @@ public partial class MainWindow : Window
         _kompressPanel = new KompressPanel(_configService, _config, _bridge, SetStatus);
         _editPanel = new EditPanel(_configService, _config, _bridge, SetStatus);
         _extrakPanel = new ExtrakPanel(_configService, _config, _bridge, SetStatus);
+        _qodePanel = new QodePanel(_configService, _config, _bridge, SetStatus);
 
         _konvertPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
         _grappostPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
@@ -88,6 +91,7 @@ public partial class MainWindow : Window
         _kompressPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
         _editPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
         _extrakPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
+        _qodePanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
 
         _bgDelPanel.SendToKonvertRequested += async path =>
         {
@@ -101,6 +105,54 @@ public partial class MainWindow : Window
             SwitchToTab("edit", null);
             _editPanel.OpenSlateMode(path, "pas3x4");
             SetStatus($"Sent cutout to Edit Slate: {System.IO.Path.GetFileName(path)}");
+        };
+
+        _bgDelPanel.SendToQodeLogoRequested += path =>
+        {
+            SwitchToTab("qode", null);
+            _qodePanel.SetLogoPath(path);
+            SetStatus($"Sent cutout to Qode logo: {System.IO.Path.GetFileName(path)}");
+        };
+
+        _extrakPanel.SendQrToQodeRequested += text =>
+        {
+            SwitchToTab("qode", null);
+            _qodePanel.LoadUrlOrText(text);
+            SetStatus("Loaded decoded QR payload into Qode for re-styling.");
+        };
+
+        _qodePanel.SendToEditRequested += (pngPath, target) =>
+        {
+            if (target == "slate")
+            {
+                SwitchToTab("edit", null);
+                _editPanel.OpenSlateMode(pngPath, "square");
+                SetStatus("Placed QR onto Edit Custom Slate.");
+            }
+            else if (target == "pdf")
+            {
+                if (_editPanel.CurrentFileCategory != "pdf" || string.IsNullOrEmpty(_editPanel.CurrentFilePath))
+                {
+                    var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose PDF to stamp QR code on", Filter = "PDF Files|*.pdf" };
+                    if (dlg.ShowDialog(this) != true) return;
+                    SwitchToTab("edit", "stamp_sig");
+                    _editPanel.LoadFile(dlg.FileName, "stamp_sig");
+                }
+                else SwitchToTab("edit", "stamp_sig");
+                _editPanel.ApplyExtractedSignature(pngPath, "pdf");
+            }
+            else
+            {
+                if (_editPanel.CurrentFileCategory != "image" || string.IsNullOrEmpty(_editPanel.CurrentFilePath))
+                {
+                    var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose image to stamp QR code on", Filter = "Images|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.tiff" };
+                    if (dlg.ShowDialog(this) != true) return;
+                    SwitchToTab("edit", "overlay");
+                    _editPanel.LoadFile(dlg.FileName, "overlay");
+                }
+                else SwitchToTab("edit", "overlay");
+                _editPanel.ApplyExtractedSignature(pngPath, "image");
+            }
         };
 
         _editPanel.RequestSignatureFromExtrak += targetDesc =>
@@ -178,6 +230,7 @@ public partial class MainWindow : Window
             _kompressPanel.CancelAll();
             _editPanel.CancelAll();
             _extrakPanel.CancelAll();
+            _qodePanel.CancelAll();
         };
     }
 
@@ -225,6 +278,12 @@ public partial class MainWindow : Window
                 _extrakPanel.ApplyPreset(arg);
                 _config.LastTab = "extrak";
                 break;
+            case "qode":
+                TabQode.IsChecked = true;
+                PanelHost.Content = _qodePanel;
+                _qodePanel.ApplyPreset(arg);
+                _config.LastTab = "qode";
+                break;
             default:
                 TabKonvert.IsChecked = true;
                 PanelHost.Content = _konvertPanel;
@@ -260,6 +319,16 @@ public partial class MainWindow : Window
             SwitchToTab("extrak", arg);
             if (files.Length > 0) _extrakPanel.LoadFile(files[0], arg);
         }
+        else if (targetTab == "qode")
+        {
+            SwitchToTab("qode", null);
+            if (files.Length > 0)
+            {
+                var ext = System.IO.Path.GetExtension(files[0]).ToLowerInvariant();
+                if (ext == ".csv") await _qodePanel.RunBatchCsvAsync(files[0]);
+                else _qodePanel.SetLogoPath(files[0]);
+            }
+        }
         else
         {
             SwitchToTab("konvert", arg);
@@ -272,6 +341,12 @@ public partial class MainWindow : Window
         Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
+        if (string.Equals(mode, "qode", StringComparison.OrdinalIgnoreCase))
+        {
+            SwitchToTab("qode", null);
+            _qodePanel.LoadUrlOrText(url);
+            return;
+        }
         SwitchToTab("grappost", null);
         _grappostPanel.QueueFromExternal(url, mode, autoStart, quality);
     }
@@ -303,6 +378,7 @@ public partial class MainWindow : Window
         _kompressPanel.SyncOutputDirLabel();
         _editPanel.SyncOutputDirLabel();
         _extrakPanel.SyncOutputDirLabel();
+        _qodePanel.SyncOutputDirLabel();
         WidgetConfigChanged?.Invoke();
     }
 
@@ -328,6 +404,8 @@ public partial class MainWindow : Window
                 parts.Add($"Edit ({ea.GetInt32()}/{ed.GetProperty("total_engines").GetInt32()})");
             if (root.TryGetProperty("extrak", out var ex) && ex.TryGetProperty("active_engines", out var xa))
                 parts.Add($"Extrak ({xa.GetInt32()}/{ex.GetProperty("total_engines").GetInt32()})");
+            if (root.TryGetProperty("qode", out var qd) && qd.TryGetProperty("active_engines", out var qa))
+                parts.Add($"Qode ({qa.GetInt32()}/{qd.GetProperty("total_engines").GetInt32()})");
 
             if (!_profile.IsStandaloneSingleApp)
                 TitleMetaText.Text = parts.Count > 0 ? string.Join(" · ", parts) : "Ready";
@@ -355,13 +433,14 @@ public partial class MainWindow : Window
 
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
-        if (PanelHost is null || _konvertPanel is null || _grappostPanel is null || _bgDelPanel is null || _kompressPanel is null || _editPanel is null || _extrakPanel is null || _config is null || _configService is null) return;
+        if (PanelHost is null || _konvertPanel is null || _grappostPanel is null || _bgDelPanel is null || _kompressPanel is null || _editPanel is null || _extrakPanel is null || _qodePanel is null || _config is null || _configService is null) return;
         if (sender == TabKonvert) { PanelHost.Content = _konvertPanel; _config.LastTab = "konvert"; }
         else if (sender == TabGrappost) { PanelHost.Content = _grappostPanel; _config.LastTab = "grappost"; }
         else if (sender == TabBgDel) { PanelHost.Content = _bgDelPanel; _config.LastTab = "bgdel"; }
         else if (sender == TabKompress) { PanelHost.Content = _kompressPanel; _config.LastTab = "kompress"; }
         else if (sender == TabEdit) { PanelHost.Content = _editPanel; _config.LastTab = "edit"; }
         else if (sender == TabExtrak) { PanelHost.Content = _extrakPanel; _config.LastTab = "extrak"; }
+        else if (sender == TabQode) { PanelHost.Content = _qodePanel; _config.LastTab = "qode"; }
         _configService.Save(_config);
     }
 
@@ -499,6 +578,20 @@ public partial class MainWindow : Window
                     SetStatus($"Pipeline done: {System.IO.Path.GetFileName(finalOut)}");
                     System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{finalOut}\"");
                 }
+            }
+            else if (pipelineId == "logo-to-qr")
+            {
+                SetStatus("Pipeline: Step 1/2 removing logo background…");
+                var bgOpts = JsonSerializer.Serialize(new { model = "birefnet-general-lite", bg_mode = "transparent", out_format = "png", decontaminate = true, auto_crop = true });
+                using var d1 = await _bridge.RunSingleAsync(["--cmd", "bgdel-remove", "--src", first, "--out-dir", outDir, "--options", bgOpts]);
+                var cutout = d1?.RootElement.TryGetProperty("output_path", out var op1) == true ? op1.GetString() : null;
+                if (!string.IsNullOrEmpty(cutout) && System.IO.File.Exists(cutout))
+                {
+                    SwitchToTab("qode", null);
+                    _qodePanel.SetLogoPath(cutout);
+                    SetStatus("Pipeline ready: enter your URL/content in Qode and export!");
+                }
+                else SetStatus("Pipeline failed at BgDel.");
             }
         }
         catch (Exception ex) { SetStatus($"Pipeline error: {ex.Message}"); }

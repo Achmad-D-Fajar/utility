@@ -1,0 +1,378 @@
+<UserControl x:Class="Utility.Controls.QodePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AllowDrop="True"
+             DragOver="Panel_DragOver"
+             Drop="Panel_Drop">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Presets & Batch Bar -->
+        <Border Grid.Row="0" Margin="0,0,0,5" Padding="6,4" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1">
+            <DockPanel LastChildFill="False">
+                <WrapPanel VerticalAlignment="Center" DockPanel.Dock="Left">
+                    <TextBlock Text="Presets:" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource InkMutedBrush}" />
+                    <Button Style="{StaticResource RetroRowActionButton}" Content="Classic" Margin="0,0,4,0" Tag="classic" Click="StylePreset_Click" />
+                    <Button Style="{StaticResource RetroRowActionButton}" Content="Modern" Margin="0,0,4,0" Tag="modern" Click="StylePreset_Click" />
+                    <Button Style="{StaticResource RetroRowActionButton}" Content="Dots" Margin="0,0,4,0" Tag="dots" Click="StylePreset_Click" />
+                    <Button Style="{StaticResource RetroRowActionButton}" Content="Wi-Fi Card" Margin="0,0,4,0" Tag="wifi-card" Click="StylePreset_Click" />
+                    <Button Style="{StaticResource RetroRowActionButton}" Content="Dark Neon" Margin="0,0,4,0" Tag="dark-neon" Click="StylePreset_Click" />
+                    <Button Style="{StaticResource RetroRowActionButton}" Content="Transparent" Margin="0,0,8,0" Tag="transparent" Click="StylePreset_Click" />
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
+                    <Button Style="{StaticResource RetroButton}" Content="Batch CSV…" Margin="0,0,6,0" ToolTip="Generate a folder of QR codes from a CSV file" Click="BatchCsv_Click" />
+                    <Button Style="{StaticResource RetroRowActionButton}" Content="Output:" Margin="0,0,4,0" Click="PickOutputDir_Click" />
+                    <TextBlock x:Name="OutputDirLabel" Text="Ask on export" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" MaxWidth="140" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Split Workspace -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.15*" MinWidth="360" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="0.95*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: Builder & Styling Controls -->
+            <Border Grid.Column="0" Style="{StaticResource RetroSunkenSurface}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="8">
+                    <StackPanel>
+
+                        <!-- 1. CONTENT -->
+                        <TextBlock Text="1. CONTENT" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4" />
+                        <DockPanel Margin="0,0,0,5">
+                            <TextBlock Text="Type:" FontSize="11" VerticalAlignment="Center" Width="62" />
+                            <ComboBox x:Name="PayloadTypeCombo" SelectionChanged="PayloadType_Changed" Height="24">
+                                <ComboBoxItem Tag="url" Content="URL / Text" IsSelected="True" />
+                                <ComboBoxItem Tag="wifi" Content="Wi-Fi Network" />
+                                <ComboBoxItem Tag="vcard" Content="vCard Contact" />
+                                <ComboBoxItem Tag="whatsapp" Content="WhatsApp Chat" />
+                                <ComboBoxItem Tag="email" Content="Email" />
+                                <ComboBoxItem Tag="phone" Content="Phone Call" />
+                                <ComboBoxItem Tag="sms" Content="SMS Message" />
+                                <ComboBoxItem Tag="event" Content="Calendar Event" />
+                                <ComboBoxItem Tag="geo" Content="GPS Coordinates" />
+                            </ComboBox>
+                        </DockPanel>
+
+                        <!-- URL / Text -->
+                        <StackPanel x:Name="UrlPanel" Margin="0,0,0,8">
+                            <TextBox x:Name="PayloadTextBox" Text="https://github.com/Achmad-D-Fajar/utility" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="52" MaxHeight="96" VerticalScrollBarVisibility="Auto" TextChanged="Option_TextChanged" />
+                        </StackPanel>
+
+                        <!-- Wi-Fi -->
+                        <StackPanel x:Name="WifiPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="SSID:" FontSize="11" VerticalAlignment="Center" />
+                                <TextBox x:Name="WifiSsidBox" Grid.Column="1" TextChanged="Option_TextChanged" />
+                            </Grid>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Password:" FontSize="11" VerticalAlignment="Center" />
+                                <TextBox x:Name="WifiPassBox" Grid.Column="1" TextChanged="Option_TextChanged" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Security:" FontSize="11" VerticalAlignment="Center" Width="62" />
+                                <ComboBox x:Name="WifiEncCombo" Width="100" SelectionChanged="Option_SelectionChanged" Margin="0,0,10,0">
+                                    <ComboBoxItem Tag="WPA" Content="WPA / WPA2" IsSelected="True" />
+                                    <ComboBoxItem Tag="WEP" Content="WEP" />
+                                    <ComboBoxItem Tag="nopass" Content="Open" />
+                                </ComboBox>
+                                <CheckBox x:Name="WifiHiddenCheck" Content="Hidden network" VerticalAlignment="Center" Checked="Option_CheckChanged" Unchecked="Option_CheckChanged" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- vCard -->
+                        <StackPanel x:Name="VCardPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Name:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="VcNameBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Org:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="VcOrgBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Title:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="VcTitleBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Phone:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="VcPhoneBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Email:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="VcEmailBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Website:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="VcUrlBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                        </StackPanel>
+
+                        <!-- WhatsApp -->
+                        <StackPanel x:Name="WaPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Phone:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="WaPhoneBox" Grid.Column="1" ToolTip="With country code, e.g. 6281234567890" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Message:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="WaMsgBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                        </StackPanel>
+
+                        <!-- Email -->
+                        <StackPanel x:Name="EmailPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="To:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="EmToBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Subject:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="EmSubjBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Body:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="EmBodyBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                        </StackPanel>
+
+                        <!-- Phone -->
+                        <StackPanel x:Name="PhonePanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Number:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="PhNumBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                        </StackPanel>
+
+                        <!-- SMS -->
+                        <StackPanel x:Name="SmsPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Number:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="SmsNumBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Message:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="SmsMsgBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                        </StackPanel>
+
+                        <!-- Calendar Event -->
+                        <StackPanel x:Name="EventPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Title:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="EvTitleBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Start:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="EvStartBox" Grid.Column="1" Text="20261224T090000" ToolTip="Format: YYYYMMDDTHHMMSS" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="End:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="EvEndBox" Grid.Column="1" Text="20261224T100000" ToolTip="Format: YYYYMMDDTHHMMSS" TextChanged="Option_TextChanged"/></Grid>
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Location:" FontSize="11" VerticalAlignment="Center"/><TextBox x:Name="EvLocBox" Grid.Column="1" TextChanged="Option_TextChanged"/></Grid>
+                        </StackPanel>
+
+                        <!-- Geo -->
+                        <StackPanel x:Name="GeoPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Lat:" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBox x:Name="GeoLatBox" Grid.Column="1" Text="-7.9666" TextChanged="Option_TextChanged"/>
+                                <TextBlock Grid.Column="3" Text="Lon: " FontSize="11" VerticalAlignment="Center"/>
+                                <TextBox x:Name="GeoLonBox" Grid.Column="4" Text="112.6326" TextChanged="Option_TextChanged"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <Separator Margin="0,4,0,8" Background="{DynamicResource RuleBrush}" />
+
+                        <!-- 2. SHAPE & ERROR CORRECTION -->
+                        <TextBlock Text="2. SHAPE &amp; ERROR CORRECTION" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4" />
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Module / Dots" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" />
+                                <ComboBox x:Name="ModuleStyleCombo" SelectionChanged="Option_SelectionChanged">
+                                    <ComboBoxItem Tag="square" Content="Square" IsSelected="True" />
+                                    <ComboBoxItem Tag="rounded" Content="Rounded" />
+                                    <ComboBoxItem Tag="dots" Content="Dots (Circle)" />
+                                    <ComboBoxItem Tag="classy" Content="Classy" />
+                                    <ComboBoxItem Tag="bars_v" Content="Vertical Bars" />
+                                    <ComboBoxItem Tag="bars_h" Content="Horizontal Bars" />
+                                    <ComboBoxItem Tag="diamond" Content="Diamond" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Error Correction" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" />
+                                <ComboBox x:Name="EcLevelCombo" SelectionChanged="Option_SelectionChanged">
+                                    <ComboBoxItem Tag="auto" Content="Auto (H w/ logo)" IsSelected="True" />
+                                    <ComboBoxItem Tag="l" Content="L (7%)" />
+                                    <ComboBoxItem Tag="m" Content="M (15%)" />
+                                    <ComboBoxItem Tag="q" Content="Q (25%)" />
+                                    <ComboBoxItem Tag="h" Content="H (30%)" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Eye Frame" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" />
+                                <ComboBox x:Name="EyeFrameCombo" SelectionChanged="Option_SelectionChanged">
+                                    <ComboBoxItem Tag="square" Content="Square" IsSelected="True" />
+                                    <ComboBoxItem Tag="rounded" Content="Rounded" />
+                                    <ComboBoxItem Tag="circle" Content="Circle" />
+                                    <ComboBoxItem Tag="leaf" Content="Leaf" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Eye Pupil" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" />
+                                <ComboBox x:Name="EyePupilCombo" SelectionChanged="Option_SelectionChanged">
+                                    <ComboBoxItem Tag="square" Content="Square" IsSelected="True" />
+                                    <ComboBoxItem Tag="rounded" Content="Rounded" />
+                                    <ComboBoxItem Tag="circle" Content="Circle" />
+                                    <ComboBoxItem Tag="diamond" Content="Diamond" />
+                                    <ComboBoxItem Tag="leaf" Content="Leaf" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <DockPanel Margin="0,2,0,8">
+                            <TextBlock x:Name="QuietZoneLabel" DockPanel.Dock="Right" Text="4 mod" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Text="Quiet Zone:" FontSize="11" Width="76" VerticalAlignment="Center" />
+                            <Slider x:Name="QuietZoneSlider" Minimum="1" Maximum="8" Value="4" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" ValueChanged="Option_SliderChanged" />
+                        </DockPanel>
+
+                        <Separator Margin="0,2,0,8" Background="{DynamicResource RuleBrush}" />
+
+                        <!-- 3. COLORS & GRADIENT -->
+                        <TextBlock Text="3. COLORS &amp; GRADIENT" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4" />
+                        <WrapPanel Margin="0,0,0,4" VerticalAlignment="Center">
+                            <TextBlock Text="FG:" FontSize="11" Width="28" VerticalAlignment="Center" />
+                            <Border x:Name="FgSwatch" Width="18" Height="18" Background="#111111" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1" Margin="0,0,4,0" />
+                            <TextBox x:Name="FgColorBox" Text="#111111" Width="72" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" Margin="0,0,6,0" TextChanged="Option_TextChanged" />
+                            <Button Width="18" Height="18" Background="#111111" Margin="0,0,2,0" Tag="#111111" ToolTip="Black" Click="QuickFg_Click" />
+                            <Button Width="18" Height="18" Background="#0B4FA8" Margin="0,0,2,0" Tag="#0B4FA8" ToolTip="Royal Blue" Click="QuickFg_Click" />
+                            <Button Width="18" Height="18" Background="#0E7C5B" Margin="0,0,2,0" Tag="#0E7C5B" ToolTip="Emerald" Click="QuickFg_Click" />
+                            <Button Width="18" Height="18" Background="#B42318" Margin="0,0,2,0" Tag="#B42318" ToolTip="Crimson" Click="QuickFg_Click" />
+                            <Button Width="18" Height="18" Background="#6D28D9" Margin="0,0,2,0" Tag="#6D28D9" ToolTip="Violet" Click="QuickFg_Click" />
+                            <Button Width="18" Height="18" Background="#C2410C" Tag="#C2410C" ToolTip="Burnt Orange" Click="QuickFg_Click" />
+                        </WrapPanel>
+
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="6"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="72"/></Grid.ColumnDefinitions>
+                            <ComboBox x:Name="GradientCombo" SelectionChanged="Option_SelectionChanged">
+                                <ComboBoxItem Tag="solid" Content="Solid Color" IsSelected="True" />
+                                <ComboBoxItem Tag="linear_h" Content="Gradient: Horizontal" />
+                                <ComboBoxItem Tag="linear_v" Content="Gradient: Vertical" />
+                                <ComboBoxItem Tag="linear_diag" Content="Gradient: Diagonal" />
+                                <ComboBoxItem Tag="radial" Content="Gradient: Radial" />
+                            </ComboBox>
+                            <TextBlock Grid.Column="2" Text=" FG2: " FontSize="11" VerticalAlignment="Center" />
+                            <TextBox x:Name="FgColor2Box" Grid.Column="3" Text="#0B4FA8" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" TextChanged="Option_TextChanged" />
+                        </Grid>
+
+                        <WrapPanel Margin="0,0,0,4" VerticalAlignment="Center">
+                            <TextBlock Text="BG:" FontSize="11" Width="28" VerticalAlignment="Center" />
+                            <Border x:Name="BgSwatch" Width="18" Height="18" Background="#FFFFFF" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1" Margin="0,0,4,0" />
+                            <TextBox x:Name="BgColorBox" Text="#FFFFFF" Width="72" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" Margin="0,0,8,0" TextChanged="Option_TextChanged" />
+                            <CheckBox x:Name="TransparentBgCheck" Content="Transparent BG" VerticalAlignment="Center" Checked="Option_CheckChanged" Unchecked="Option_CheckChanged" />
+                        </WrapPanel>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Eye Frame: " FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                            <TextBox x:Name="EyeFrameColorBox" Grid.Column="1" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" ToolTip="Optional hex color (blank = follow FG)" TextChanged="Option_TextChanged" />
+                            <TextBlock Grid.Column="3" Text="Pupil: " FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                            <TextBox x:Name="EyePupilColorBox" Grid.Column="4" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" ToolTip="Optional hex color (blank = follow FG)" TextChanged="Option_TextChanged" />
+                        </Grid>
+
+                        <Separator Margin="0,2,0,8" Background="{DynamicResource RuleBrush}" />
+
+                        <!-- 4. CENTER LOGO -->
+                        <TextBlock Text="4. CENTER LOGO" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4" />
+                        <DockPanel Margin="0,0,0,4">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource RetroRowActionButton}" Content="Clear" Click="ClearLogo_Click" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource RetroButton}" Content="Pick Logo…" Margin="0,0,4,0" Click="PickLogo_Click" />
+                            <TextBlock x:Name="LogoPathLabel" Text="No logo (or drop an image)" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Logo Shape" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" />
+                                <ComboBox x:Name="LogoShapeCombo" SelectionChanged="Option_SelectionChanged">
+                                    <ComboBoxItem Tag="rounded" Content="Rounded" IsSelected="True" />
+                                    <ComboBoxItem Tag="circle" Content="Circle" />
+                                    <ComboBoxItem Tag="square" Content="Square" />
+                                    <ComboBoxItem Tag="none" Content="No Clip" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Backdrop" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" />
+                                <ComboBox x:Name="LogoBgCombo" SelectionChanged="Option_SelectionChanged">
+                                    <ComboBoxItem Tag="white" Content="White" IsSelected="True" />
+                                    <ComboBoxItem Tag="bg" Content="Match BG" />
+                                    <ComboBoxItem Tag="transparent" Content="Transparent" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock x:Name="LogoScaleLabel" DockPanel.Dock="Right" Text="22%" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10" Width="36" TextAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Text="Logo Size:" FontSize="11" Width="76" VerticalAlignment="Center" />
+                            <Slider x:Name="LogoScaleSlider" Minimum="10" Maximum="32" Value="22" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" ValueChanged="Option_SliderChanged" />
+                        </DockPanel>
+
+                        <Separator Margin="0,2,0,8" Background="{DynamicResource RuleBrush}" />
+
+                        <!-- 5. FRAME & EXPORT -->
+                        <TextBlock Text="5. FRAME &amp; EXPORT" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4" />
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="118"/><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <ComboBox x:Name="FrameStyleCombo" SelectionChanged="Option_SelectionChanged">
+                                <ComboBoxItem Tag="none" Content="No Frame" IsSelected="True" />
+                                <ComboBoxItem Tag="bottom_bar" Content="Bottom Bar" />
+                                <ComboBoxItem Tag="top_bar" Content="Top Bar" />
+                                <ComboBoxItem Tag="card" Content="Card + Pill" />
+                                <ComboBoxItem Tag="badge" Content="Pill Badge" />
+                            </ComboBox>
+                            <TextBox x:Name="FrameTextBox" Grid.Column="2" Text="SCAN ME" ToolTip="Banner / label text" TextChanged="Option_TextChanged" />
+                        </Grid>
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Frame: " FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                            <TextBox x:Name="FrameColorBox" Grid.Column="1" Text="#111111" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" TextChanged="Option_TextChanged" />
+                            <TextBlock Grid.Column="3" Text="Text: " FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                            <TextBox x:Name="FrameTextColorBox" Grid.Column="4" Text="#FFFFFF" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10.5" TextChanged="Option_TextChanged" />
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Export Size" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" />
+                                <ComboBox x:Name="ExportSizeCombo">
+                                    <ComboBoxItem Tag="512" Content="512 px" />
+                                    <ComboBoxItem Tag="1024" Content="1024 px (Sharp)" IsSelected="True" />
+                                    <ComboBoxItem Tag="2048" Content="2048 px (Print)" />
+                                    <ComboBoxItem Tag="4096" Content="4096 px (Poster)" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Format" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" />
+                                <ComboBox x:Name="ExportFormatCombo">
+                                    <ComboBoxItem Tag="png" Content="PNG (Raster)" IsSelected="True" />
+                                    <ComboBoxItem Tag="svg" Content="SVG (True Vector)" />
+                                    <ComboBoxItem Tag="pdf" Content="PDF (Print Sheet)" />
+                                    <ComboBoxItem Tag="webp" Content="WebP (Lossless)" />
+                                    <ComboBoxItem Tag="jpg" Content="JPG" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
+
+            <!-- RIGHT: Live Preview + Offline Scan Verification + Export -->
+            <Border Grid.Column="2" Style="{StaticResource RetroSunkenSurface}" Background="{DynamicResource SurfaceAltBrush}">
+                <DockPanel>
+                    <!-- Live Scan Status Banner -->
+                    <Border x:Name="ScanBanner" DockPanel.Dock="Top" Padding="8,5" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock x:Name="ScanMetaText" DockPanel.Dock="Right" Text="—" FontFamily="{DynamicResource MonoFontFamily}" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ScanStatusText" Text="Ready to render preview…" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" />
+                            </DockPanel>
+                            <TextBlock x:Name="ScanWarningText" Text="" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource OverdueTextBrush}" Margin="0,2,0,0" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Bottom Actions -->
+                    <Border DockPanel.Dock="Bottom" Padding="6,6" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource RuleBrush}" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <WrapPanel Margin="0,0,0,4">
+                                <Button x:Name="ExportBtn" Style="{StaticResource RetroPrimaryButton}" Content="Export QR…" Padding="12,3" Margin="0,0,5,0" Click="Export_Click" />
+                                <Button x:Name="CopyPngBtn" Style="{StaticResource RetroButton}" Content="Copy PNG" Margin="0,0,5,0" Click="CopyPng_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Refresh" Margin="0,0,5,0" Click="RefreshPreview_Click" />
+                                <Button x:Name="OpenLastBtn" Style="{StaticResource RetroRowActionButton}" Content="Open" Margin="0,0,4,0" IsEnabled="False" Click="OpenLast_Click" />
+                                <Button x:Name="RevealLastBtn" Style="{StaticResource RetroRowActionButton}" Content="Folder" IsEnabled="False" Click="RevealLast_Click" />
+                            </WrapPanel>
+                            <WrapPanel>
+                                <TextBlock Text="Send to Edit:" FontSize="10" Foreground="{DynamicResource InkMutedBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Stamp PDF" Margin="0,0,4,0" Tag="pdf" Click="SendToEdit_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="Stamp Image" Margin="0,0,4,0" Tag="image" Click="SendToEdit_Click" />
+                                <Button Style="{StaticResource RetroRowActionButton}" Content="To Slate" Tag="slate" Click="SendToEdit_Click" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Preview Canvas -->
+                    <Border Margin="10" Background="{StaticResource CheckerBrush}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="1">
+                        <Grid>
+                            <TextBlock x:Name="PreviewPlaceholder" Text="Live QR preview appears here" FontSize="11.5" Background="{DynamicResource SurfaceBrush}" Padding="8,4" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource InkMutedBrush}" />
+                            <Image x:Name="PreviewImage" Stretch="Uniform" Margin="10" Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

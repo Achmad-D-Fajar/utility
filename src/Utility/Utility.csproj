@@ -21,6 +21,7 @@
     <Resource Include="Assets\kompress.ico" />
     <Resource Include="Assets\edit.ico" />
     <Resource Include="Assets\extrak.ico" />
+    <Resource Include="Assets\qode.ico" />
   </ItemGroup>
 
 </Project>

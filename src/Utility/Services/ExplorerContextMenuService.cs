@@ -54,6 +54,7 @@ public static class ExplorerContextMenuService
                 ("edit",     "04_edit",     "Edit with Edit",                  $"\"{exe}\" --open edit \"%1\""),
                 ("bgdel",    "05_bgdel",    "Remove Background (BgDel)",       $"\"{exe}\" --open bgdel \"%1\""),
                 ("extrak",   "06_extrak",   "Extract with Extrak",             $"\"{exe}\" --open extrak \"%1\""),
+                ("qode",     "07_qode",     "QR Logo / Batch in Qode",         $"\"{exe}\" --open qode \"%1\""),
             };
 
             foreach (var (appId, key, label, args) in items)

@@ -44,6 +44,7 @@ def test_unified_health() -> None:
     assert health["kompress"]["active_engines"] >= 4
     assert health["edit"]["active_engines"] >= 4
     assert health["extrak"]["active_engines"] >= 5
+    assert health["qode"]["active_engines"] >= 3
 
 
 def test_konvert_png_to_pdf(tmp_path: Path) -> None:
@@ -904,5 +905,100 @@ def test_health_filtered_apps() -> None:
     assert health["event"] == "health"
     assert "grappost" in health
     assert "edit" in health
-    for omitted in ("konvert", "bgdel", "kompress", "extrak"):
+    for omitted in ("konvert", "bgdel", "kompress", "extrak", "qode"):
         assert omitted not in health
+
+
+def test_qode_custom_qr_svg_pdf_and_batch(tmp_path: Path) -> None:
+    import pymupdf
+
+    logo = tmp_path / "logo.png"
+    lg = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    ImageDraw.Draw(lg).ellipse((8, 8, 120, 120), fill=(11, 79, 168, 255))
+    lg.save(logo)
+
+    out_png = tmp_path / "styled.png"
+    ev_png = _run_cli([
+        "--cmd", "qode-export",
+        "--out-path", str(out_png),
+        "--options", json.dumps({
+            "payload_type": "url",
+            "fields": {"text": "https://github.com/Achmad-D-Fajar/utility"},
+            "module_style": "dots",
+            "eye_frame_style": "leaf",
+            "eye_pupil_style": "diamond",
+            "gradient_mode": "linear_diag",
+            "fg_color": "#0B4FA8",
+            "fg_color2": "#6D28D9",
+            "bg_color": "#FFFFFF",
+            "logo_path": str(logo),
+            "logo_scale_pct": 20,
+            "logo_shape": "circle",
+            "logo_bg": "white",
+            "frame_style": "card",
+            "frame_text": "SCAN ME",
+            "frame_color": "#0B4FA8",
+            "frame_text_color": "#FFFFFF",
+            "size": 600,
+            "out_format": "png",
+        }),
+    ])[-1]
+    assert ev_png["event"] == "done"
+    assert out_png.is_file()
+    assert ev_png["scan_status"] == "verified"
+    assert ev_png["width"] >= 600
+
+    out_svg = tmp_path / "wifi.svg"
+    ev_svg = _run_cli([
+        "--cmd", "qode-export",
+        "--out-path", str(out_svg),
+        "--options", json.dumps({
+            "payload_type": "wifi",
+            "fields": {"ssid": "CampusNet", "password": "secret;pw", "encryption": "WPA"},
+            "module_style": "rounded",
+            "gradient_mode": "linear_h",
+            "fg_color": "#111111",
+            "fg_color2": "#0E7C5B",
+            "out_format": "svg",
+        }),
+    ])[-1]
+    assert ev_svg["event"] == "done"
+    svg_text = out_svg.read_text(encoding="utf-8")
+    assert "<svg" in svg_text and "linearGradient" in svg_text
+    assert ev_svg["scan_status"] == "verified"
+
+    out_pdf = tmp_path / "sheet.pdf"
+    ev_pdf = _run_cli([
+        "--cmd", "qode-export",
+        "--out-path", str(out_pdf),
+        "--options", json.dumps({
+            "payload_type": "vcard",
+            "fields": {"full_name": "Achmad Fajar", "email": "hello@example.com"},
+            "out_format": "pdf",
+            "size": 512,
+        }),
+    ])[-1]
+    assert ev_pdf["event"] == "done"
+    assert out_pdf.is_file()
+    doc = pymupdf.open(out_pdf)
+    assert doc.page_count == 1
+    doc.close()
+
+    csv_file = tmp_path / "links.csv"
+    csv_file.write_text(
+        "url,label,frame_text\n"
+        "https://example.com/1,table_one,TABLE 1\n"
+        "https://example.com/2,table_two,TABLE 2\n"
+        "https://example.com/3,table_three,TABLE 3\n",
+        encoding="utf-8",
+    )
+    ev_batch = _run_cli([
+        "--cmd", "qode-batch",
+        "--src", str(csv_file),
+        "--out-dir", str(tmp_path),
+        "--options", json.dumps({"module_style": "rounded", "size": 512, "out_format": "png"}),
+    ])[-1]
+    assert ev_batch["event"] == "done"
+    assert ev_batch["count"] == 3
+    assert ev_batch["verified_count"] == 3
+    assert len(ev_batch["output_files"]) == 3

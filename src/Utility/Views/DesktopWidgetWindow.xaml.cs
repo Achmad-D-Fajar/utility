@@ -304,9 +304,17 @@ public partial class DesktopWidgetWindow : Window
 
         if (drop.IsUrl)
         {
-            var mode = s.Arg is "audio" or "post" or "transcript" ? s.Arg : "video";
-            UrlActionRequested?.Invoke(drop.Url, mode, s.AutoStart, s.Quality);
-            RecordRecentTool(s.Arg == "lowres" ? "grappost:lowres" : s.Arg == "transcript" ? "grappost:transcript" : "grappost:single");
+            if (string.Equals(s.Tab, "qode", StringComparison.OrdinalIgnoreCase))
+            {
+                UrlActionRequested?.Invoke(drop.Url, "qode", false, null);
+                RecordRecentTool("qode:url");
+            }
+            else
+            {
+                var mode = s.Arg is "audio" or "post" or "transcript" ? s.Arg : "video";
+                UrlActionRequested?.Invoke(drop.Url, mode, s.AutoStart, s.Quality);
+                RecordRecentTool(s.Arg == "lowres" ? "grappost:lowres" : s.Arg == "transcript" ? "grappost:transcript" : "grappost:single");
+            }
         }
         else if (drop.Files.Length > 0)
         {
@@ -392,7 +400,8 @@ public partial class DesktopWidgetWindow : Window
             ("bgdel",    "BgDel",    WidgetFeatureCatalog.BgDelIcon),
             ("kompress", "Kompress", WidgetFeatureCatalog.KompressIcon),
             ("edit",     "Edit",     WidgetFeatureCatalog.EditIcon),
-            ("extrak",   "Extrak",   WidgetFeatureCatalog.ExtrakIcon)
+            ("extrak",   "Extrak",   WidgetFeatureCatalog.ExtrakIcon),
+            ("qode",     "Qode",     WidgetFeatureCatalog.QodeIcon)
         };
 
         foreach (var g in groups.Where(g => _enabledApps.Contains(g.Id)))

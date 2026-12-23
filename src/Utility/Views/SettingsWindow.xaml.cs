@@ -65,6 +65,9 @@ public partial class SettingsWindow : Window
                     foreach (var m in wm.EnumerateArray())
                         EnginesList.Items.Add($"[Whisper]  {(m.GetProperty("cached").GetBoolean() ? "CACHED" : "ON-DEMAND")} {m.GetProperty("label").GetString()}");
             }
+            if (r.TryGetProperty("qode", out var qd) && qd.TryGetProperty("engines", out var qe))
+                foreach (var e in qe.EnumerateArray())
+                    EnginesList.Items.Add($"[Qode]     {(e.GetProperty("available").GetBoolean() ? "OK " : "OFF")} {e.GetProperty("name").GetString()} — {e.GetProperty("detail").GetString()}");
         }
     }
 
