@@ -16,8 +16,8 @@ A modular, **100% local & offline** Windows desktop utility suite built with **C
 | **BgDel** | `bgdel.ico` | Offline AI background remover (`rembg` + ONNX `BiRefNet`/`ISNet`/`U2Net` + PyMatting edge decontamination): sticker outline, soft drop shadow, touch-up brush + undo, transparent PNG clipboard copy | `requirements/bgdel.txt` | Heavy (ONNX models downloaded on demand) |
 | **Kompress** | `kompress.ico` | Universal offline compressor: upload-limit presets (`LMS 2 MB`, `Discord 10 MB`, `WA 16 MB`, `Email 25 MB`, `Web 200 KB`), recursive folder compression, keep-if-smaller guard, before/after split preview, ZIP/TAR.XZ pack | `requirements/kompress.txt` | Light |
 | **Edit** | `edit.ico` | Lightweight offline editor for video, audio, image & PDF: trim/split/chop, speed (`0.25x–4x`), reframe, overlay/mix/join, volume/fade/normalize, auto-remove silence, censor blur/pixelate, `.srt` burn-in, PDF sign/stamp & AES-256 lock/unlock, **Custom Slate / Pas Foto** (image/video/audio → PNG/JPG/MP4) | `requirements/edit.txt` | Light |
-| **Extrak** | `extrak.ico` | Offline extractor: Windows OCR, dominant color palette, signature ink extraction (2-way handoff to **Edit**), QR/barcode reader (**Re-style → Qode**), PDF/Office assets & smart data, video keyframes, Faster-Whisper audio/video transcription | `requirements/extrak.txt` | Medium–Heavy (Whisper models on demand) |
-| **Qode** | `qode.ico` | Offline customizable QR code studio: URL/Wi-Fi/vCard/WhatsApp/Email/Phone/SMS/Event/Geo, 7 dot styles, independent eye frame & pupil shapes/colors, solid & gradient fills, transparent BG, center logo cutout, label frames, true vector SVG / high-DPI PNG / PDF / WebP / JPG export, bulk CSV generation, live `zxing-cpp` offline scan check | `requirements/qode.txt` | Light |
+| **Extrak** | `extrak.ico` | Offline extractor: Windows OCR, dominant color palette, signature ink extraction (2-way handoff to **Edit**), QR/barcode reader (**Re-style → Kyuer**), PDF/Office assets & smart data, video keyframes, Faster-Whisper audio/video transcription | `requirements/extrak.txt` | Medium–Heavy (Whisper models on demand) |
+| **Kyuer** | `kyuer.ico` | Offline customizable QR code studio: URL/Wi-Fi/vCard/WhatsApp/Email/Phone/SMS/Event/Geo, 7 dot styles, independent eye frame & pupil shapes/colors, solid & gradient fills, transparent BG, center logo cutout, label frames, true vector SVG / high-DPI PNG / PDF / WebP / JPG export, bulk CSV generation, live `zxing-cpp` offline scan check | `requirements/kyuer.txt` | Light |
 
 ### Plus the **Utility Desktop Widget** (optional / included with full suite)
 - **Drop Anything** area that detects files/URLs and suggests the best action across your enabled apps.
@@ -59,7 +59,7 @@ Launch with `.\start.bat` or the **Utility** Desktop shortcut.
 
 ### Option C: Install Just One App (Standalone)
 ```powershell
-.\setup.ps1 -Apps qode         # or: konvert, grappost, bgdel, kompress, edit, extrak
+.\setup.ps1 -Apps kyuer         # or: konvert, grappost, bgdel, kompress, edit, extrak
 ```
 Runs as a dedicated single-app window with that app's own title, icon, shortcut (e.g. `Grappost.lnk`), and zero extra tabs/widget/tray overhead.
 
@@ -90,7 +90,7 @@ Even with the full suite installed, you can launch any single app directly using
 - `apps\Kompress.bat`
 - `apps\Edit.bat`
 - `apps\Extrak.bat`
-- `apps\Qode.bat`
+- `apps\Kyuer.bat`
 
 Supported `Utility.exe` flags:
 - `--only <app>` — Launch just one app with its own icon, title, and single-instance mutex

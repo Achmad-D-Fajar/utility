@@ -68,9 +68,9 @@ public sealed class UtilityConfig
     public string ExtrakWhisperModel { get; set; } = "base";
     public string ExtrakWhisperLang { get; set; } = "auto";
 
-    // Qode
-    public bool QodeSaveBesideSource { get; set; } = true;
-    public string QodeCustomOutputDir { get; set; } = "";
+    // Kyuer
+    public bool KyuerSaveBesideSource { get; set; } = true;
+    public string KyuerCustomOutputDir { get; set; } = "";
 }
 
 public sealed class GrappostHistoryEntry

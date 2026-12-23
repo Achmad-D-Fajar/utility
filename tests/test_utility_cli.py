@@ -44,7 +44,7 @@ def test_unified_health() -> None:
     assert health["kompress"]["active_engines"] >= 4
     assert health["edit"]["active_engines"] >= 4
     assert health["extrak"]["active_engines"] >= 5
-    assert health["qode"]["active_engines"] >= 3
+    assert health["kyuer"]["active_engines"] >= 3
 
 
 def test_konvert_png_to_pdf(tmp_path: Path) -> None:
@@ -905,11 +905,11 @@ def test_health_filtered_apps() -> None:
     assert health["event"] == "health"
     assert "grappost" in health
     assert "edit" in health
-    for omitted in ("konvert", "bgdel", "kompress", "extrak", "qode"):
+    for omitted in ("konvert", "bgdel", "kompress", "extrak", "kyuer"):
         assert omitted not in health
 
 
-def test_qode_custom_qr_svg_pdf_and_batch(tmp_path: Path) -> None:
+def test_kyuer_custom_qr_svg_pdf_and_batch(tmp_path: Path) -> None:
     import pymupdf
 
     logo = tmp_path / "logo.png"
@@ -919,7 +919,7 @@ def test_qode_custom_qr_svg_pdf_and_batch(tmp_path: Path) -> None:
 
     out_png = tmp_path / "styled.png"
     ev_png = _run_cli([
-        "--cmd", "qode-export",
+        "--cmd", "kyuer-export",
         "--out-path", str(out_png),
         "--options", json.dumps({
             "payload_type": "url",
@@ -950,7 +950,7 @@ def test_qode_custom_qr_svg_pdf_and_batch(tmp_path: Path) -> None:
 
     out_svg = tmp_path / "wifi.svg"
     ev_svg = _run_cli([
-        "--cmd", "qode-export",
+        "--cmd", "kyuer-export",
         "--out-path", str(out_svg),
         "--options", json.dumps({
             "payload_type": "wifi",
@@ -969,7 +969,7 @@ def test_qode_custom_qr_svg_pdf_and_batch(tmp_path: Path) -> None:
 
     out_pdf = tmp_path / "sheet.pdf"
     ev_pdf = _run_cli([
-        "--cmd", "qode-export",
+        "--cmd", "kyuer-export",
         "--out-path", str(out_pdf),
         "--options", json.dumps({
             "payload_type": "vcard",
@@ -993,7 +993,7 @@ def test_qode_custom_qr_svg_pdf_and_batch(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     ev_batch = _run_cli([
-        "--cmd", "qode-batch",
+        "--cmd", "kyuer-batch",
         "--src", str(csv_file),
         "--out-dir", str(tmp_path),
         "--options", json.dumps({"module_style": "rounded", "size": 512, "out_format": "png"}),

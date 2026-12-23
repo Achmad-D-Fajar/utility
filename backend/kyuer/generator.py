@@ -66,7 +66,7 @@ def _sanitize_filename(name: str, fallback: str = "qr") -> str:
     return cleaned[:80] if cleaned else fallback
 
 
-def qode_engines_summary() -> list[dict[str, Any]]:
+def kyuer_engines_summary() -> list[dict[str, Any]]:
     engines: list[dict[str, Any]] = []
     for mod_id, label, role, required in (
         ("segno", "segno", "ISO/IEC 18004 QR matrix encoder", True),
@@ -936,7 +936,7 @@ def generate_batch_csv(
     if out_fmt == "jpeg":
         out_fmt = "jpg"
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    batch_dir = Path(out_dir) / f"qode_batch_{stamp}"
+    batch_dir = Path(out_dir) / f"kyuer_batch_{stamp}"
     batch_dir.mkdir(parents=True, exist_ok=True)
 
     output_files: list[str] = []

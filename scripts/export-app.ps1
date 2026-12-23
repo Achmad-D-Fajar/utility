@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$allApps = @("konvert", "grappost", "bgdel", "kompress", "edit", "extrak", "qode")
+$allApps = @("konvert", "grappost", "bgdel", "kompress", "edit", "extrak", "kyuer")
 
 $selected = New-Object System.Collections.Generic.List[string]
 foreach ($entry in $Apps) {

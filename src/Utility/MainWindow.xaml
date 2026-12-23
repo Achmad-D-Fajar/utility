@@ -46,7 +46,7 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Image x:Name="TitleBarIcon" Source="Assets/utility.ico" Width="16" Height="16" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,6,0" />
                                 <TextBlock x:Name="TitleBarNameText" Text="Utility" Foreground="{DynamicResource TitleBarTextBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
-                                <TextBlock x:Name="TitleMetaText" Text="Konvert · Grappost · BgDel · Kompress · Edit · Extrak · Qode" Margin="10,0,0,0" Foreground="{DynamicResource TitleBarTextBrush}" FontSize="11" Opacity="0.9" VerticalAlignment="Center" />
+                                <TextBlock x:Name="TitleMetaText" Text="Konvert · Grappost · BgDel · Kompress · Edit · Extrak · Kyuer" Margin="10,0,0,0" Foreground="{DynamicResource TitleBarTextBrush}" FontSize="11" Opacity="0.9" VerticalAlignment="Center" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -108,10 +108,10 @@
                                 <TextBlock Text="Extrak" />
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton x:Name="TabQode" Style="{StaticResource RetroTabRadio}" GroupName="MainTabs" Checked="Tab_Checked">
+                        <RadioButton x:Name="TabKyuer" Style="{StaticResource RetroTabRadio}" GroupName="MainTabs" Checked="Tab_Checked">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/qode.ico" Width="15" Height="15" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,6,0" />
-                                <TextBlock Text="Qode" />
+                                <Image Source="Assets/kyuer.ico" Width="15" Height="15" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,6,0" />
+                                <TextBlock Text="Kyuer" />
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>

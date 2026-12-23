@@ -56,7 +56,7 @@ public partial class ExtrakPanel : System.Windows.Controls.UserControl
 
     public event Action<string, string>? FileProcessed;
     public event Action<string, string>? StampInEditRequested;
-    public event Action<string>? SendQrToQodeRequested;
+    public event Action<string>? SendQrToKyuerRequested;
 
     public ExtrakPanel(UtilityConfigService configService, UtilityConfig config, PythonBridge bridge, Action<string> setStatus)
     {
@@ -761,7 +761,7 @@ public partial class ExtrakPanel : System.Windows.Controls.UserControl
     }
 
     private void CopyQrText_Click(object sender, RoutedEventArgs e) { if (sender is FrameworkElement { Tag: string t }) { System.Windows.Clipboard.SetText(t); _setStatus("QR text copied."); } }
-    private void RestyleQrInQode_Click(object sender, RoutedEventArgs e) { if (sender is FrameworkElement { Tag: string t } && !string.IsNullOrEmpty(t)) SendQrToQodeRequested?.Invoke(t); }
+    private void RestyleQrInKyuer_Click(object sender, RoutedEventArgs e) { if (sender is FrameworkElement { Tag: string t } && !string.IsNullOrEmpty(t)) SendQrToKyuerRequested?.Invoke(t); }
     private void OpenQrUrl_Click(object sender, RoutedEventArgs e) { if (sender is FrameworkElement { Tag: string t } && !string.IsNullOrEmpty(t)) Process.Start(new ProcessStartInfo(t) { UseShellExecute = true }); }
 
     // --- Audio/Video -> Text (Faster-Whisper) ---

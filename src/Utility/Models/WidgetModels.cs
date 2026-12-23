@@ -82,7 +82,7 @@ public static class PipelineCatalog
         new() { Id = "img-compress-pdf", Title = "Images → Compress → 1 PDF", Subtitle = "Kompress each image → Konvert Merge PDF", IconUri = WidgetFeatureCatalog.KonvertIcon },
         new() { Id = "sig-sign-pdf", Title = "Extract Signature → Sign PDF", Subtitle = "Extrak PNG signature → Edit PDF stamp", IconUri = WidgetFeatureCatalog.ExtrakIcon },
         new() { Id = "vid-silence-10mb", Title = "Video → Cut Silence → 10 MB", Subtitle = "Edit Remove Silence → Kompress 10 MB", IconUri = WidgetFeatureCatalog.KompressIcon },
-        new() { Id = "logo-to-qr", Title = "Logo Cutout → Branded QR", Subtitle = "BgDel cutout → Qode center logo", IconUri = WidgetFeatureCatalog.QodeIcon }
+        new() { Id = "logo-to-qr", Title = "Logo Cutout → Branded QR", Subtitle = "BgDel cutout → Kyuer center logo", IconUri = WidgetFeatureCatalog.KyuerIcon }
     ];
 }
 
@@ -94,7 +94,7 @@ public static class WidgetFeatureCatalog
     public const string KompressIcon = "pack://application:,,,/Assets/kompress.ico";
     public const string EditIcon = "pack://application:,,,/Assets/edit.ico";
     public const string ExtrakIcon = "pack://application:,,,/Assets/extrak.ico";
-    public const string QodeIcon = "pack://application:,,,/Assets/qode.ico";
+    public const string KyuerIcon = "pack://application:,,,/Assets/kyuer.ico";
 
     public static readonly IReadOnlyList<WidgetFeatureDef> All =
     [
@@ -146,11 +146,11 @@ public static class WidgetFeatureCatalog
         new() { Id = "extrak:transcribe", Title = "Video / Audio → Text", Group = "Extrak", Tab = "extrak", Arg = "transcribe", IconUri = ExtrakIcon, Subtitle = "Offline Whisper + SRT/VTT" },
         new() { Id = "extrak:assets", Title = "PDF/Office Assets & Meta", Group = "Extrak", Tab = "extrak", Arg = "assets", IconUri = ExtrakIcon, Subtitle = "Images, tables, EXIF, hashes" },
 
-        // Qode
-        new() { Id = "qode:url", Title = "Custom QR Code (URL/Text)", Group = "Qode", Tab = "qode", Arg = "url", IconUri = QodeIcon, Subtitle = "Styled dots, gradient, logo, SVG" },
-        new() { Id = "qode:wifi", Title = "Wi-Fi Join QR Card", Group = "Qode", Tab = "qode", Arg = "wifi", IconUri = QodeIcon, Subtitle = "Printable Wi-Fi scan card" },
-        new() { Id = "qode:vcard", Title = "vCard Contact QR", Group = "Qode", Tab = "qode", Arg = "vcard", IconUri = QodeIcon, Subtitle = "Name, phone, email, web" },
-        new() { Id = "qode:batch", Title = "Bulk CSV → QR Folder", Group = "Qode", Tab = "qode", Arg = "batch", IconUri = QodeIcon, Subtitle = "Generate many QRs from CSV" }
+        // Kyuer
+        new() { Id = "kyuer:url", Title = "Custom QR Code (URL/Text)", Group = "Kyuer", Tab = "kyuer", Arg = "url", IconUri = KyuerIcon, Subtitle = "Styled dots, gradient, logo, SVG" },
+        new() { Id = "kyuer:wifi", Title = "Wi-Fi Join QR Card", Group = "Kyuer", Tab = "kyuer", Arg = "wifi", IconUri = KyuerIcon, Subtitle = "Printable Wi-Fi scan card" },
+        new() { Id = "kyuer:vcard", Title = "vCard Contact QR", Group = "Kyuer", Tab = "kyuer", Arg = "vcard", IconUri = KyuerIcon, Subtitle = "Name, phone, email, web" },
+        new() { Id = "kyuer:batch", Title = "Bulk CSV → QR Folder", Group = "Kyuer", Tab = "kyuer", Arg = "batch", IconUri = KyuerIcon, Subtitle = "Generate many QRs from CSV" }
     ];
 
     public static WidgetFeatureDef? Find(string id) =>
@@ -250,7 +250,7 @@ public static class DropAnythingAnalyzer
                 new() { Title = "Download Audio Only", ToolLabel = "Grappost", Tab = "grappost", Arg = "audio", IconUri = WidgetFeatureCatalog.GrappostIcon },
                 new() { Title = "Download Transcript (TXT)", ToolLabel = "Grappost", Tab = "grappost", Arg = "transcript", IconUri = WidgetFeatureCatalog.GrappostIcon },
                 new() { Title = "All Post Media / Carousel", ToolLabel = "Grappost", Tab = "grappost", Arg = "post", IconUri = WidgetFeatureCatalog.GrappostIcon },
-                new() { Title = "Generate Custom QR", ToolLabel = "Qode", Tab = "qode", Arg = "url", IconUri = WidgetFeatureCatalog.QodeIcon }
+                new() { Title = "Generate Custom QR", ToolLabel = "Kyuer", Tab = "kyuer", Arg = "url", IconUri = WidgetFeatureCatalog.KyuerIcon }
             ]
         };
     }
@@ -341,7 +341,7 @@ public static class DropAnythingAnalyzer
                     new() { Title = "Convert Format", ToolLabel = "Konvert", Tab = "konvert", Arg = "img-img", IconUri = WidgetFeatureCatalog.KonvertIcon },
                     new() { Title = "Extract Text / Palette / QR", ToolLabel = "Extrak", Tab = "extrak", Arg = "ocr", IconUri = WidgetFeatureCatalog.ExtrakIcon },
                     new() { Title = "Extract Signature (PNG)", ToolLabel = "Extrak", Tab = "extrak", Arg = "signature", IconUri = WidgetFeatureCatalog.ExtrakIcon },
-                    new() { Title = "Use as QR Center Logo", ToolLabel = "Qode", Tab = "qode", Arg = "logo", IconUri = WidgetFeatureCatalog.QodeIcon },
+                    new() { Title = "Use as QR Center Logo", ToolLabel = "Kyuer", Tab = "kyuer", Arg = "logo", IconUri = WidgetFeatureCatalog.KyuerIcon },
                     new() { Title = "Image → PDF", ToolLabel = "Konvert", Tab = "konvert", Arg = "img-pdf", IconUri = WidgetFeatureCatalog.KonvertIcon }
                 ]
             };
@@ -446,7 +446,7 @@ public static class DropAnythingAnalyzer
                 new() { Title = "Convert Format", ToolLabel = "Konvert", Tab = "konvert", Arg = "data-arc", IconUri = WidgetFeatureCatalog.KonvertIcon }
             };
             if (ext == ".csv")
-                dataSuggestions.Insert(0, new() { Title = "Batch Generate QRs (CSV)", ToolLabel = "Qode", Tab = "qode", Arg = "batch", IconUri = WidgetFeatureCatalog.QodeIcon });
+                dataSuggestions.Insert(0, new() { Title = "Batch Generate QRs (CSV)", ToolLabel = "Kyuer", Tab = "kyuer", Arg = "batch", IconUri = WidgetFeatureCatalog.KyuerIcon });
             return new DropInspectionResult
             {
                 BadgeText = $"{extLabel} detected",

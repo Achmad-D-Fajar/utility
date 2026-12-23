@@ -10,7 +10,7 @@ using Utility.Services;
 
 namespace Utility.Controls;
 
-public partial class QodePanel : System.Windows.Controls.UserControl
+public partial class KyuerPanel : System.Windows.Controls.UserControl
 {
     private readonly UtilityConfigService _configService;
     private readonly UtilityConfig _config;
@@ -28,13 +28,13 @@ public partial class QodePanel : System.Windows.Controls.UserControl
     public event Action<string, string>? FileProcessed;
     public event Action<string, string>? SendToEditRequested; // (pngPath, "pdf" | "image" | "slate")
 
-    public QodePanel(UtilityConfigService configService, UtilityConfig config, PythonBridge bridge, Action<string> setStatus)
+    public KyuerPanel(UtilityConfigService configService, UtilityConfig config, PythonBridge bridge, Action<string> setStatus)
     {
         _configService = configService;
         _config = config;
         _bridge = bridge;
         _setStatus = setStatus;
-        _previewPath = Path.Combine(configService.AppDataDir, "qode_preview.png");
+        _previewPath = Path.Combine(configService.AppDataDir, "kyuer_preview.png");
         InitializeComponent();
 
         _debounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
@@ -53,10 +53,10 @@ public partial class QodePanel : System.Windows.Controls.UserControl
     public void SyncOutputDirLabel()
     {
         if (OutputDirLabel is null) return;
-        if (string.IsNullOrWhiteSpace(_config.QodeCustomOutputDir))
+        if (string.IsNullOrWhiteSpace(_config.KyuerCustomOutputDir))
             OutputDirLabel.Text = "Ask on export";
         else
-            OutputDirLabel.Text = Path.GetFileName(_config.QodeCustomOutputDir.TrimEnd('\\', '/'));
+            OutputDirLabel.Text = Path.GetFileName(_config.KyuerCustomOutputDir.TrimEnd('\\', '/'));
     }
 
     public void CancelAll()
@@ -142,31 +142,31 @@ public partial class QodePanel : System.Windows.Controls.UserControl
         if (!File.Exists(imagePath)) return;
         _logoPath = imagePath;
         LogoPathLabel.Text = Path.GetFileName(imagePath);
-        _setStatus($"Qode logo set: {Path.GetFileName(imagePath)}");
+        _setStatus($"Kyuer logo set: {Path.GetFileName(imagePath)}");
         SchedulePreview();
     }
 
     public async Task RunBatchCsvAsync(string csvPath)
     {
         if (!File.Exists(csvPath)) return;
-        var outDir = !string.IsNullOrWhiteSpace(_config.QodeCustomOutputDir) && Directory.Exists(_config.QodeCustomOutputDir)
-            ? _config.QodeCustomOutputDir
+        var outDir = !string.IsNullOrWhiteSpace(_config.KyuerCustomOutputDir) && Directory.Exists(_config.KyuerCustomOutputDir)
+            ? _config.KyuerCustomOutputDir
             : (Path.GetDirectoryName(csvPath) ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
 
         _opCts?.Cancel();
         _opCts = new CancellationTokenSource();
         var opts = BuildOptionsJson();
-        _setStatus($"Qode batch: processing {Path.GetFileName(csvPath)}…");
+        _setStatus($"Kyuer batch: processing {Path.GetFileName(csvPath)}…");
         try
         {
             JsonDocument? finalDoc = null;
-            await _bridge.StreamAsync(["--cmd", "qode-batch", "--src", csvPath, "--out-dir", outDir, "--options", opts], doc =>
+            await _bridge.StreamAsync(["--cmd", "kyuer-batch", "--src", csvPath, "--out-dir", outDir, "--options", opts], doc =>
             {
                 var ev = doc.RootElement.TryGetProperty("event", out var ep) ? ep.GetString() : "";
                 if (ev == "progress")
                 {
                     var st = doc.RootElement.TryGetProperty("stage", out var sp) ? sp.GetString() : "";
-                    Dispatcher.BeginInvoke(() => _setStatus($"Qode batch: {st}"));
+                    Dispatcher.BeginInvoke(() => _setStatus($"Kyuer batch: {st}"));
                     doc.Dispose();
                 }
                 else
@@ -188,19 +188,19 @@ public partial class QodePanel : System.Windows.Controls.UserControl
                     _lastExportPath = dir;
                     OpenLastBtn.IsEnabled = true;
                     RevealLastBtn.IsEnabled = true;
-                    FileProcessed?.Invoke(dir, "Qode Batch");
-                    _setStatus($"Qode batch done: {count} QR(s), {verified} verified → {dir}");
+                    FileProcessed?.Invoke(dir, "Kyuer Batch");
+                    _setStatus($"Kyuer batch done: {count} QR(s), {verified} verified → {dir}");
                     Process.Start("explorer.exe", dir);
                 }
                 else
                 {
                     var err = r.TryGetProperty("error", out var errp) ? errp.GetString() : "Batch failed.";
-                    _setStatus($"Qode batch error: {err}");
+                    _setStatus($"Kyuer batch error: {err}");
                 }
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { _setStatus($"Qode batch error: {ex.Message}"); }
+        catch (Exception ex) { _setStatus($"Kyuer batch error: {ex.Message}"); }
     }
 
     private string BuildOptionsJson(string? formatOverride = null)
@@ -306,7 +306,7 @@ public partial class QodePanel : System.Windows.Controls.UserControl
         try
         {
             var opts = BuildOptionsJson("png");
-            using var doc = await _bridge.RunSingleAsync(["--cmd", "qode-preview", "--out-path", _previewPath, "--options", opts], ct);
+            using var doc = await _bridge.RunSingleAsync(["--cmd", "kyuer-preview", "--out-path", _previewPath, "--options", opts], ct);
             if (ct.IsCancellationRequested || doc is null) return;
             var r = doc.RootElement;
             var ev = r.TryGetProperty("event", out var ep) ? ep.GetString() : "";
@@ -517,10 +517,10 @@ public partial class QodePanel : System.Windows.Controls.UserControl
 
     private void PickOutputDir_Click(object sender, RoutedEventArgs e)
     {
-        using var dlg = new System.Windows.Forms.FolderBrowserDialog { Description = "Default Qode export folder" };
+        using var dlg = new System.Windows.Forms.FolderBrowserDialog { Description = "Default Kyuer export folder" };
         if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.SelectedPath))
         {
-            _config.QodeCustomOutputDir = dlg.SelectedPath;
+            _config.KyuerCustomOutputDir = dlg.SelectedPath;
             _configService.Save(_config);
             SyncOutputDirLabel();
         }
@@ -553,16 +553,16 @@ public partial class QodePanel : System.Windows.Controls.UserControl
         {
             Title = "Export Custom QR Code",
             Filter = filter,
-            FileName = $"qode_{ptype}.{fmt}",
-            InitialDirectory = Directory.Exists(_config.QodeCustomOutputDir) ? _config.QodeCustomOutputDir : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
+            FileName = $"kyuer_{ptype}.{fmt}",
+            InitialDirectory = Directory.Exists(_config.KyuerCustomOutputDir) ? _config.KyuerCustomOutputDir : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
         };
         if (dlg.ShowDialog() != true) return;
 
         var opts = BuildOptionsJson(fmt);
-        _setStatus($"Qode: exporting {Path.GetFileName(dlg.FileName)}…");
+        _setStatus($"Kyuer: exporting {Path.GetFileName(dlg.FileName)}…");
         try
         {
-            using var doc = await _bridge.RunSingleAsync(["--cmd", "qode-export", "--out-path", dlg.FileName, "--options", opts]);
+            using var doc = await _bridge.RunSingleAsync(["--cmd", "kyuer-export", "--out-path", dlg.FileName, "--options", opts]);
             if (doc is null) return;
             var r = doc.RootElement;
             if (r.TryGetProperty("event", out var ep) && ep.GetString() == "done")
@@ -570,26 +570,26 @@ public partial class QodePanel : System.Windows.Controls.UserControl
                 _lastExportPath = r.GetProperty("output_path").GetString() ?? dlg.FileName;
                 OpenLastBtn.IsEnabled = true;
                 RevealLastBtn.IsEnabled = true;
-                FileProcessed?.Invoke(_lastExportPath, "Qode");
+                FileProcessed?.Invoke(_lastExportPath, "Kyuer");
                 var scan = r.TryGetProperty("scan_status", out var sp) ? sp.GetString() : "";
                 _setStatus($"Exported {Path.GetFileName(_lastExportPath)} ({scan}).");
             }
             else
             {
                 var err = r.TryGetProperty("error", out var errp) ? errp.GetString() : "Export failed.";
-                _setStatus($"Qode export error: {err}");
+                _setStatus($"Kyuer export error: {err}");
             }
         }
-        catch (Exception ex) { _setStatus($"Qode export error: {ex.Message}"); }
+        catch (Exception ex) { _setStatus($"Kyuer export error: {ex.Message}"); }
     }
 
     private async void CopyPng_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            var tmp = Path.Combine(_configService.AppDataDir, "qode_clipboard.png");
+            var tmp = Path.Combine(_configService.AppDataDir, "kyuer_clipboard.png");
             var opts = BuildOptionsJson("png");
-            using var doc = await _bridge.RunSingleAsync(["--cmd", "qode-export", "--out-path", tmp, "--options", opts]);
+            using var doc = await _bridge.RunSingleAsync(["--cmd", "kyuer-export", "--out-path", tmp, "--options", opts]);
             if (doc is null || !File.Exists(tmp)) return;
 
             var bmp = new BitmapImage();
@@ -614,9 +614,9 @@ public partial class QodePanel : System.Windows.Controls.UserControl
         if (sender is not System.Windows.Controls.Button b || b.Tag is not string target) return;
         try
         {
-            var outPng = Path.Combine(_configService.AppDataDir, $"qode_handoff_{DateTime.Now:yyyyMMdd_HHmmss}.png");
+            var outPng = Path.Combine(_configService.AppDataDir, $"kyuer_handoff_{DateTime.Now:yyyyMMdd_HHmmss}.png");
             var opts = BuildOptionsJson("png");
-            using var doc = await _bridge.RunSingleAsync(["--cmd", "qode-export", "--out-path", outPng, "--options", opts]);
+            using var doc = await _bridge.RunSingleAsync(["--cmd", "kyuer-export", "--out-path", outPng, "--options", opts]);
             if (doc is not null && File.Exists(outPng))
                 SendToEditRequested?.Invoke(outPng, target);
         }

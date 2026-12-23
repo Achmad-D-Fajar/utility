@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$App = "",
     [switch]$SkipStartMenu
 )
@@ -17,7 +17,7 @@ $meta = @{
     kompress = @{ Name = "Kompress"; Desc = "Kompress — Universal offline compressor";                    Icon = "kompress.ico" }
     edit     = @{ Name = "Edit";     Desc = "Edit — Offline video, audio, image & PDF editor";            Icon = "edit.ico" }
     extrak   = @{ Name = "Extrak";   Desc = "Extrak — Offline OCR, palette, signature, QR & Whisper";     Icon = "extrak.ico" }
-    qode     = @{ Name = "Qode";     Desc = "Qode — Offline customizable QR code studio";                 Icon = "qode.ico" }
+    kyuer     = @{ Name = "Kyuer";     Desc = "Kyuer — Offline customizable QR code studio";                 Icon = "kyuer.ico" }
 }
 
 $appKey = $App.Trim().ToLowerInvariant()
@@ -35,7 +35,7 @@ if ($appKey) {
 } else {
     $linkName = "Utility.lnk"
     $argsStr = ""
-    $desc = "Utility (Konvert · Grappost · BgDel · Kompress · Edit · Extrak · Qode)"
+    $desc = "Utility (Konvert · Grappost · BgDel · Kompress · Edit · Extrak · Kyuer)"
     $iconLoc = "$exePath,0"
 }
 

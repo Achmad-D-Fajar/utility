@@ -304,10 +304,10 @@ public partial class DesktopWidgetWindow : Window
 
         if (drop.IsUrl)
         {
-            if (string.Equals(s.Tab, "qode", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(s.Tab, "kyuer", StringComparison.OrdinalIgnoreCase))
             {
-                UrlActionRequested?.Invoke(drop.Url, "qode", false, null);
-                RecordRecentTool("qode:url");
+                UrlActionRequested?.Invoke(drop.Url, "kyuer", false, null);
+                RecordRecentTool("kyuer:url");
             }
             else
             {
@@ -401,7 +401,7 @@ public partial class DesktopWidgetWindow : Window
             ("kompress", "Kompress", WidgetFeatureCatalog.KompressIcon),
             ("edit",     "Edit",     WidgetFeatureCatalog.EditIcon),
             ("extrak",   "Extrak",   WidgetFeatureCatalog.ExtrakIcon),
-            ("qode",     "Qode",     WidgetFeatureCatalog.QodeIcon)
+            ("kyuer",     "Kyuer",     WidgetFeatureCatalog.KyuerIcon)
         };
 
         foreach (var g in groups.Where(g => _enabledApps.Contains(g.Id)))

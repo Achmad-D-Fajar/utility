@@ -27,7 +27,7 @@ def _emit(payload: dict[str, Any]) -> None:
 
 
 def _cmd_health(apps_csv: str = "") -> int:
-    all_apps = ("konvert", "grappost", "bgdel", "kompress", "edit", "extrak", "qode")
+    all_apps = ("konvert", "grappost", "bgdel", "kompress", "edit", "extrak", "kyuer")
     if apps_csv.strip():
         requested = [a.strip().lower() for a in apps_csv.split(",") if a.strip().lower() in all_apps]
         # preserve order, dedupe
@@ -125,18 +125,18 @@ def _cmd_health(apps_csv: str = "") -> int:
         except Exception as exc:
             payload["extrak"] = {"available": False, "error": str(exc)}
 
-    if "qode" in selected:
+    if "kyuer" in selected:
         try:
-            from backend.qode.generator import qode_engines_summary as q_summary
+            from backend.kyuer.generator import kyuer_engines_summary as q_summary
 
             q_eng = q_summary()
-            payload["qode"] = {
+            payload["kyuer"] = {
                 "active_engines": sum(1 for e in q_eng if e["available"]),
                 "total_engines": len(q_eng),
                 "engines": q_eng,
             }
         except Exception as exc:
-            payload["qode"] = {"available": False, "error": str(exc)}
+            payload["kyuer"] = {"available": False, "error": str(exc)}
 
     _emit(payload)
     return 0
@@ -513,8 +513,8 @@ def _cmd_extrak_transcribe(src_str: str, out_dir_str: str, options_json: str) ->
         return 1
 
 
-def _cmd_qode_render(out_path_str: str, options_json: str, is_preview: bool) -> int:
-    from backend.qode.generator import render_qr
+def _cmd_kyuer_render(out_path_str: str, options_json: str, is_preview: bool) -> int:
+    from backend.kyuer.generator import render_qr
 
     options = json.loads(options_json) if options_json else {}
     if not out_path_str:
@@ -529,8 +529,8 @@ def _cmd_qode_render(out_path_str: str, options_json: str, is_preview: bool) -> 
         return 1
 
 
-def _cmd_qode_batch(src_str: str, out_dir_str: str, options_json: str) -> int:
-    from backend.qode.generator import generate_batch_csv
+def _cmd_kyuer_batch(src_str: str, out_dir_str: str, options_json: str) -> int:
+    from backend.kyuer.generator import generate_batch_csv
 
     src = Path(src_str)
     if not src.is_file():
@@ -572,9 +572,9 @@ def main() -> int:
             "extrak-models",
             "extrak-run",
             "extrak-transcribe",
-            "qode-preview",
-            "qode-export",
-            "qode-batch",
+            "kyuer-preview",
+            "kyuer-export",
+            "kyuer-batch",
         ],
     )
     parser.add_argument("--ext", default="")
@@ -628,12 +628,12 @@ def main() -> int:
         return _cmd_extrak_run(args.src, args.out_dir, args.options, args.text_b64)
     if args.cmd == "extrak-transcribe":
         return _cmd_extrak_transcribe(args.src, args.out_dir, args.options)
-    if args.cmd == "qode-preview":
-        return _cmd_qode_render(args.out_path, args.options, is_preview=True)
-    if args.cmd == "qode-export":
-        return _cmd_qode_render(args.out_path, args.options, is_preview=False)
-    if args.cmd == "qode-batch":
-        return _cmd_qode_batch(args.src, args.out_dir, args.options)
+    if args.cmd == "kyuer-preview":
+        return _cmd_kyuer_render(args.out_path, args.options, is_preview=True)
+    if args.cmd == "kyuer-export":
+        return _cmd_kyuer_render(args.out_path, args.options, is_preview=False)
+    if args.cmd == "kyuer-batch":
+        return _cmd_kyuer_batch(args.src, args.out_dir, args.options)
     return 1
 
 

@@ -35,7 +35,7 @@ public partial class BgDelPanel : System.Windows.Controls.UserControl
 
     public event Action<string>? SendToKonvertRequested;
     public event Action<string>? SendToEditSlateRequested;
-    public event Action<string>? SendToQodeLogoRequested;
+    public event Action<string>? SendToKyuerLogoRequested;
     public event Action<string, string>? FileProcessed;
 
     public BgDelPanel(UtilityConfigService configService, UtilityConfig config, PythonBridge bridge, Action<string> setStatus)
@@ -217,12 +217,12 @@ public partial class BgDelPanel : System.Windows.Controls.UserControl
         {
             PreviewImage.Visibility = Visibility.Collapsed;
             PreviewPlaceholder.Visibility = Visibility.Visible;
-            SendKonvertBtn.IsEnabled = CopyPngBtn.IsEnabled = SendEditSlateBtn.IsEnabled = SendQodeLogoBtn.IsEnabled = false;
+            SendKonvertBtn.IsEnabled = CopyPngBtn.IsEnabled = SendEditSlateBtn.IsEnabled = SendKyuerLogoBtn.IsEnabled = false;
             BrushUndoBtn.IsEnabled = BrushSaveBtn.IsEnabled = false;
             return;
         }
         var doneOk = item.IsDone && File.Exists(item.OutputPath);
-        SendKonvertBtn.IsEnabled = CopyPngBtn.IsEnabled = SendEditSlateBtn.IsEnabled = SendQodeLogoBtn.IsEnabled = doneOk;
+        SendKonvertBtn.IsEnabled = CopyPngBtn.IsEnabled = SendEditSlateBtn.IsEnabled = SendKyuerLogoBtn.IsEnabled = doneOk;
         var showAfter = ViewAfter.IsChecked == true && doneOk;
         var path = showAfter ? item.OutputPath : item.FilePath;
         if (!File.Exists(path)) { PreviewImage.Visibility = Visibility.Collapsed; PreviewPlaceholder.Visibility = Visibility.Visible; return; }
@@ -530,5 +530,5 @@ public partial class BgDelPanel : System.Windows.Controls.UserControl
     private void PreviewMode_Changed(object sender, RoutedEventArgs e) => RefreshPreview();
     private void SendToKonvert_Click(object sender, RoutedEventArgs e) { if (QueueListBox.SelectedItem is BgDelItem i && i.IsDone && File.Exists(i.OutputPath)) SendToKonvertRequested?.Invoke(i.OutputPath); }
     private void SendToEditSlate_Click(object sender, RoutedEventArgs e) { if (QueueListBox.SelectedItem is BgDelItem i && i.IsDone && File.Exists(i.OutputPath)) SendToEditSlateRequested?.Invoke(i.OutputPath); }
-    private void SendToQodeLogo_Click(object sender, RoutedEventArgs e) { if (QueueListBox.SelectedItem is BgDelItem i && i.IsDone && File.Exists(i.OutputPath)) SendToQodeLogoRequested?.Invoke(i.OutputPath); }
+    private void SendToKyuerLogo_Click(object sender, RoutedEventArgs e) { if (QueueListBox.SelectedItem is BgDelItem i && i.IsDone && File.Exists(i.OutputPath)) SendToKyuerLogoRequested?.Invoke(i.OutputPath); }
 }

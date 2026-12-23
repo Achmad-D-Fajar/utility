@@ -23,7 +23,7 @@ public partial class MainWindow : Window
     private readonly KompressPanel _kompressPanel;
     private readonly EditPanel _editPanel;
     private readonly ExtrakPanel _extrakPanel;
-    private readonly QodePanel _qodePanel;
+    private readonly KyuerPanel _kyuerPanel;
     private JsonDocument? _lastHealth;
     private bool _allowRealClose;
 
@@ -47,7 +47,7 @@ public partial class MainWindow : Window
         TabKompress.Visibility = _profile.IsEnabled("kompress") ? Visibility.Visible : Visibility.Collapsed;
         TabEdit.Visibility = _profile.IsEnabled("edit") ? Visibility.Visible : Visibility.Collapsed;
         TabExtrak.Visibility = _profile.IsEnabled("extrak") ? Visibility.Visible : Visibility.Collapsed;
-        TabQode.Visibility = _profile.IsEnabled("qode") ? Visibility.Visible : Visibility.Collapsed;
+        TabKyuer.Visibility = _profile.IsEnabled("kyuer") ? Visibility.Visible : Visibility.Collapsed;
 
         if (_profile.IsStandaloneSingleApp)
         {
@@ -83,7 +83,7 @@ public partial class MainWindow : Window
         _kompressPanel = new KompressPanel(_configService, _config, _bridge, SetStatus);
         _editPanel = new EditPanel(_configService, _config, _bridge, SetStatus);
         _extrakPanel = new ExtrakPanel(_configService, _config, _bridge, SetStatus);
-        _qodePanel = new QodePanel(_configService, _config, _bridge, SetStatus);
+        _kyuerPanel = new KyuerPanel(_configService, _config, _bridge, SetStatus);
 
         _konvertPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
         _grappostPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
@@ -91,7 +91,7 @@ public partial class MainWindow : Window
         _kompressPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
         _editPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
         _extrakPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
-        _qodePanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
+        _kyuerPanel.FileProcessed += (p, tool) => FileProcessed?.Invoke(p, tool);
 
         _bgDelPanel.SendToKonvertRequested += async path =>
         {
@@ -107,21 +107,21 @@ public partial class MainWindow : Window
             SetStatus($"Sent cutout to Edit Slate: {System.IO.Path.GetFileName(path)}");
         };
 
-        _bgDelPanel.SendToQodeLogoRequested += path =>
+        _bgDelPanel.SendToKyuerLogoRequested += path =>
         {
-            SwitchToTab("qode", null);
-            _qodePanel.SetLogoPath(path);
-            SetStatus($"Sent cutout to Qode logo: {System.IO.Path.GetFileName(path)}");
+            SwitchToTab("kyuer", null);
+            _kyuerPanel.SetLogoPath(path);
+            SetStatus($"Sent cutout to Kyuer logo: {System.IO.Path.GetFileName(path)}");
         };
 
-        _extrakPanel.SendQrToQodeRequested += text =>
+        _extrakPanel.SendQrToKyuerRequested += text =>
         {
-            SwitchToTab("qode", null);
-            _qodePanel.LoadUrlOrText(text);
-            SetStatus("Loaded decoded QR payload into Qode for re-styling.");
+            SwitchToTab("kyuer", null);
+            _kyuerPanel.LoadUrlOrText(text);
+            SetStatus("Loaded decoded QR payload into Kyuer for re-styling.");
         };
 
-        _qodePanel.SendToEditRequested += (pngPath, target) =>
+        _kyuerPanel.SendToEditRequested += (pngPath, target) =>
         {
             if (target == "slate")
             {
@@ -230,7 +230,7 @@ public partial class MainWindow : Window
             _kompressPanel.CancelAll();
             _editPanel.CancelAll();
             _extrakPanel.CancelAll();
-            _qodePanel.CancelAll();
+            _kyuerPanel.CancelAll();
         };
     }
 
@@ -278,11 +278,11 @@ public partial class MainWindow : Window
                 _extrakPanel.ApplyPreset(arg);
                 _config.LastTab = "extrak";
                 break;
-            case "qode":
-                TabQode.IsChecked = true;
-                PanelHost.Content = _qodePanel;
-                _qodePanel.ApplyPreset(arg);
-                _config.LastTab = "qode";
+            case "kyuer":
+                TabKyuer.IsChecked = true;
+                PanelHost.Content = _kyuerPanel;
+                _kyuerPanel.ApplyPreset(arg);
+                _config.LastTab = "kyuer";
                 break;
             default:
                 TabKonvert.IsChecked = true;
@@ -319,14 +319,14 @@ public partial class MainWindow : Window
             SwitchToTab("extrak", arg);
             if (files.Length > 0) _extrakPanel.LoadFile(files[0], arg);
         }
-        else if (targetTab == "qode")
+        else if (targetTab == "kyuer")
         {
-            SwitchToTab("qode", null);
+            SwitchToTab("kyuer", null);
             if (files.Length > 0)
             {
                 var ext = System.IO.Path.GetExtension(files[0]).ToLowerInvariant();
-                if (ext == ".csv") await _qodePanel.RunBatchCsvAsync(files[0]);
-                else _qodePanel.SetLogoPath(files[0]);
+                if (ext == ".csv") await _kyuerPanel.RunBatchCsvAsync(files[0]);
+                else _kyuerPanel.SetLogoPath(files[0]);
             }
         }
         else
@@ -341,10 +341,10 @@ public partial class MainWindow : Window
         Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
-        if (string.Equals(mode, "qode", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(mode, "kyuer", StringComparison.OrdinalIgnoreCase))
         {
-            SwitchToTab("qode", null);
-            _qodePanel.LoadUrlOrText(url);
+            SwitchToTab("kyuer", null);
+            _kyuerPanel.LoadUrlOrText(url);
             return;
         }
         SwitchToTab("grappost", null);
@@ -378,7 +378,7 @@ public partial class MainWindow : Window
         _kompressPanel.SyncOutputDirLabel();
         _editPanel.SyncOutputDirLabel();
         _extrakPanel.SyncOutputDirLabel();
-        _qodePanel.SyncOutputDirLabel();
+        _kyuerPanel.SyncOutputDirLabel();
         WidgetConfigChanged?.Invoke();
     }
 
@@ -404,8 +404,8 @@ public partial class MainWindow : Window
                 parts.Add($"Edit ({ea.GetInt32()}/{ed.GetProperty("total_engines").GetInt32()})");
             if (root.TryGetProperty("extrak", out var ex) && ex.TryGetProperty("active_engines", out var xa))
                 parts.Add($"Extrak ({xa.GetInt32()}/{ex.GetProperty("total_engines").GetInt32()})");
-            if (root.TryGetProperty("qode", out var qd) && qd.TryGetProperty("active_engines", out var qa))
-                parts.Add($"Qode ({qa.GetInt32()}/{qd.GetProperty("total_engines").GetInt32()})");
+            if (root.TryGetProperty("kyuer", out var qd) && qd.TryGetProperty("active_engines", out var qa))
+                parts.Add($"Kyuer ({qa.GetInt32()}/{qd.GetProperty("total_engines").GetInt32()})");
 
             if (!_profile.IsStandaloneSingleApp)
                 TitleMetaText.Text = parts.Count > 0 ? string.Join(" · ", parts) : "Ready";
@@ -433,14 +433,14 @@ public partial class MainWindow : Window
 
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
-        if (PanelHost is null || _konvertPanel is null || _grappostPanel is null || _bgDelPanel is null || _kompressPanel is null || _editPanel is null || _extrakPanel is null || _qodePanel is null || _config is null || _configService is null) return;
+        if (PanelHost is null || _konvertPanel is null || _grappostPanel is null || _bgDelPanel is null || _kompressPanel is null || _editPanel is null || _extrakPanel is null || _kyuerPanel is null || _config is null || _configService is null) return;
         if (sender == TabKonvert) { PanelHost.Content = _konvertPanel; _config.LastTab = "konvert"; }
         else if (sender == TabGrappost) { PanelHost.Content = _grappostPanel; _config.LastTab = "grappost"; }
         else if (sender == TabBgDel) { PanelHost.Content = _bgDelPanel; _config.LastTab = "bgdel"; }
         else if (sender == TabKompress) { PanelHost.Content = _kompressPanel; _config.LastTab = "kompress"; }
         else if (sender == TabEdit) { PanelHost.Content = _editPanel; _config.LastTab = "edit"; }
         else if (sender == TabExtrak) { PanelHost.Content = _extrakPanel; _config.LastTab = "extrak"; }
-        else if (sender == TabQode) { PanelHost.Content = _qodePanel; _config.LastTab = "qode"; }
+        else if (sender == TabKyuer) { PanelHost.Content = _kyuerPanel; _config.LastTab = "kyuer"; }
         _configService.Save(_config);
     }
 
@@ -587,9 +587,9 @@ public partial class MainWindow : Window
                 var cutout = d1?.RootElement.TryGetProperty("output_path", out var op1) == true ? op1.GetString() : null;
                 if (!string.IsNullOrEmpty(cutout) && System.IO.File.Exists(cutout))
                 {
-                    SwitchToTab("qode", null);
-                    _qodePanel.SetLogoPath(cutout);
-                    SetStatus("Pipeline ready: enter your URL/content in Qode and export!");
+                    SwitchToTab("kyuer", null);
+                    _kyuerPanel.SetLogoPath(cutout);
+                    SetStatus("Pipeline ready: enter your URL/content in Kyuer and export!");
                 }
                 else SetStatus("Pipeline failed at BgDel.");
             }

@@ -144,7 +144,7 @@
                             <RadioButton x:Name="ViewBefore" Style="{StaticResource RetroFilterChip}" Content="Before" Margin="0,0,8,0" Checked="PreviewMode_Changed" />
                             <Button x:Name="CopyPngBtn" Style="{StaticResource RetroRowActionButton}" Content="Copy PNG" Margin="0,0,4,0" IsEnabled="False" ToolTip="Copy cutout with transparency to clipboard" Click="CopyPng_Click" />
                             <Button x:Name="SendEditSlateBtn" Style="{StaticResource RetroRowActionButton}" Content="Edit Slate" Margin="0,0,4,0" IsEnabled="False" ToolTip="Place cutout onto a custom-color/size slate (e.g. Pas Foto) in Edit" Click="SendToEditSlate_Click" />
-                            <Button x:Name="SendQodeLogoBtn" Style="{StaticResource RetroRowActionButton}" Content="QR Logo" Margin="0,0,4,0" IsEnabled="False" ToolTip="Use cutout as center logo in Qode" Click="SendToQodeLogo_Click" />
+                            <Button x:Name="SendKyuerLogoBtn" Style="{StaticResource RetroRowActionButton}" Content="QR Logo" Margin="0,0,4,0" IsEnabled="False" ToolTip="Use cutout as center logo in Kyuer" Click="SendToKyuerLogo_Click" />
                             <Button x:Name="SendKonvertBtn" Style="{StaticResource RetroRowActionButton}" Content="Konvert" IsEnabled="False" Click="SendToKonvert_Click" />
                         </WrapPanel>
                     </Border>

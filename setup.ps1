@@ -11,7 +11,7 @@ $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $repoRoot
 
-$allApps = @("konvert", "grappost", "bgdel", "kompress", "edit", "extrak", "qode")
+$allApps = @("konvert", "grappost", "bgdel", "kompress", "edit", "extrak", "kyuer")
 $labels = @{
     konvert  = "Konvert  - Offline universal file converter (62+ formats, contact sheet, watch folder)"
     grappost = "Grappost - Multi-platform post, video, audio & transcript downloader"
@@ -19,7 +19,7 @@ $labels = @{
     kompress = "Kompress - Universal offline compressor + upload-limit presets + ZIP/TAR.XZ pack"
     edit     = "Edit     - Offline video, audio, image, PDF editor + Custom Slate / Pas Foto"
     extrak   = "Extrak   - Offline OCR, palette, signature, QR & Whisper extractor"
-    qode     = "Qode     - Offline customizable QR code studio (dots, gradients, logo, SVG, batch CSV)"
+    kyuer     = "Kyuer     - Offline customizable QR code studio (dots, gradients, logo, SVG, batch CSV)"
 }
 
 function Normalize-Apps([string[]]$raw) {
@@ -37,7 +37,7 @@ function Normalize-Apps([string[]]$raw) {
                 "4" { $k = "kompress" }
                 "5" { $k = "edit" }
                 "6" { $k = "extrak" }
-                "7" { $k = "qode" }
+                "7" { $k = "kyuer" }
             }
             if ($allApps -contains $k) {
                 if (-not $result.Contains($k)) { $result.Add($k) }

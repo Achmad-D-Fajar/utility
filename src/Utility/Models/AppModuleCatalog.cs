@@ -25,7 +25,7 @@ public static class AppModuleCatalog
         new("kompress", "Kompress", "Universal offline compressor",                         "pack://application:,,,/Assets/kompress.ico"),
         new("edit",     "Edit",     "Offline video, audio, image & PDF editor",             "pack://application:,,,/Assets/edit.ico"),
         new("extrak",   "Extrak",   "Offline OCR, palette, signature, QR & Whisper extractor", "pack://application:,,,/Assets/extrak.ico"),
-        new("qode",     "Qode",     "Offline customizable QR code studio",                    "pack://application:,,,/Assets/qode.ico"),
+        new("kyuer",     "Kyuer",     "Offline customizable QR code studio",                    "pack://application:,,,/Assets/kyuer.ico"),
     ];
 
     public static AppModuleInfo? Find(string id) =>
@@ -41,7 +41,7 @@ public static class AppModuleCatalog
         "img-compress-pdf" => ["kompress", "konvert"],
         "sig-sign-pdf" => ["extrak", "edit"],
         "vid-silence-10mb" => ["edit", "kompress"],
-        "logo-to-qr" => ["bgdel", "qode"],
+        "logo-to-qr" => ["bgdel", "kyuer"],
         _ => []
     };
 
