@@ -27,7 +27,8 @@ ipc-command.json
 # AI model caches & weights (downloaded on demand locally)
 *.onnx
 *.bin
-models/
+/models/
+backend/**/models/
 
 # Secrets / cookies
 cookies*.txt
